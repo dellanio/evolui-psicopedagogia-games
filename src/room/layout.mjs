@@ -5,16 +5,24 @@ export const ROOM_RADIUS = 7.45;
 export const WALK_RADIUS = 4.0;
 export const START_POSE = Object.freeze({ x: 0, z: 6.91, yaw: 0, pitch: -0.115 });
 export const clamp = (x, a, b) => Math.max(a, Math.min(x, b));
+const STATION_RADIUS = 6.13;
 const layout = {
-  rotina: [-101, 0xc28165],
-  emocoes: [-70, 0x88905d],
-  jardim: [-37, 0x6c9283],
-  pares: [-12.5, 0xce8249],
-  estacao: [12.5, 0x3c8280],
-  mercado: [38, 0xd56147],
-  construcao: [64, 0x477399],
-  trilhas: [97, 0x789c6b],
+  rotina: [-89, 0xc28165],
+  emocoes: [-67, 0x88905d],
+  jardim: [-46.5, 0x6c9283],
+  pares: [-24, 0xce8249],
+  estacao: [24, 0x3c8280],
+  mercado: [46.5, 0xd56147],
+  voz: [67.25, 0x31837c],
+  trilhas: [89, 0x789c6b],
 };
+// The foreground objects are about twice as close to the entrance camera.
+// Size by slot so changing a favorite keeps each gap. The train is wider.
+export function stationScale({ degrees, id }) {
+  const angle = Math.abs(degrees);
+  const scale = angle > 80 ? 0.575 : angle > 60 ? 0.65 : angle > 35 ? 0.75 : 0.855;
+  return id === 'estacao' ? scale * 0.93 : scale;
+}
 export const STATIONS = Object.freeze(
   games.map(({ id, title }) => {
     const [degrees, color] = layout[id],
@@ -24,8 +32,8 @@ export const STATIONS = Object.freeze(
       title,
       degrees,
       color,
-      x: 5.65 * Math.sin(a),
-      z: -5.65 * Math.cos(a),
+      x: STATION_RADIUS * Math.sin(a),
+      z: -STATION_RADIUS * Math.cos(a),
       yaw: -a,
     });
   }),
@@ -60,7 +68,7 @@ export function closestYaw(current, desired) {
   return current + Math.atan2(Math.sin(desired - current), Math.cos(desired - current));
 }
 export function roomFov(aspect) {
-  return clamp((2 * Math.atan(1.008 / aspect)) / DEG, 42, 75);
+  return clamp((2 * Math.atan(1.023 / aspect)) / DEG, 42, 76);
 }
 export function focusPose(pose, station, aspect = 1.6) {
   // Reserve the bottom fifth of the view for the touch controls. Keep the
@@ -72,12 +80,12 @@ export function focusPose(pose, station, aspect = 1.6) {
     3.56,
     6.95,
   );
-  const radius = 5.65 - distance;
+  const radius = STATION_RADIUS - distance;
   const pitch = -Math.max(0.105, Math.atan2(1.69, distance - 1.06) - Math.atan(0.64 * tan));
 
   return {
-    x: (station.x * radius) / 5.65,
-    z: (station.z * radius) / 5.65,
+    x: (station.x * radius) / STATION_RADIUS,
+    z: (station.z * radius) / STATION_RADIUS,
     yaw: closestYaw(pose.yaw, station.yaw),
     pitch,
   };

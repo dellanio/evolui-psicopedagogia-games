@@ -1,0 +1,138 @@
+.shelf-editor {
+  --pine: #245f53;
+  --edge: #dfc69e;
+  width: min(760px, 96vw);
+  max-width: none;
+  max-height: min(94vh, 900px);
+  max-height: min(94dvh, 900px);
+  padding: 0;
+  border: 6px solid #d39861;
+  border-radius: 28px;
+  color: #234942;
+  background: #fff8e9;
+  box-shadow: 0 4px 0 #9c5d36, 0 15px 48px #182e2854;
+  overscroll-behavior: contain;
+  line-height: 1.4;
+  overflow: auto;
+  text-align: left;
+  font-size: 1rem;
+}
+.shelf-editor::backdrop { background: #1d363478; }
+.shelf-editor :is(h2,h3,h4,p,ul) { margin: 0; padding: 0; }
+.shelf-editor .shelf-body {
+  display: grid;
+  gap: 16px;
+  padding: clamp(14px, 3vw, 26px);
+  min-width: 0;
+}
+.shelf-editor .shelf-body > * { min-width: 0; }
+.shelf-editor .shelf-heading { display: flex; align-items: center; gap: 14px; }
+.shelf-heading svg { width: 54px; flex: 0 0 54px; }
+.shelf-heading p { font-size: .9rem; font-weight: 700; color: #536950; }
+.shelf-editor .shelf-heading h2 {
+  font-size: clamp(1.4rem, 4.7vw, 1.85rem);
+  letter-spacing: -.025em;
+  line-height: 1.18;
+  outline: none;
+}
+.shelf-editor section {
+  border: 1px solid var(--edge);
+  background: #fffdf6;
+  padding: 16px;
+  border-radius: 18px;
+}
+.shelf-editor section:first-of-type { background: #eef3e4; border-color: #c5d4b4; }
+.shelf-editor h3 { font-size: 1.16rem; }
+.shelf-editor .shelf-hint {
+  font-size: .925rem;
+  color: #486052;
+  margin-top: 7px;
+  overflow-wrap: anywhere;
+}
+.shelf-editor .shelf-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  gap: 12px;
+  margin-top: 12px;
+  align-items: end;
+}
+.shelf-editor label { display: grid; font-weight: 700; gap: 5px; min-width: 0; }
+.shelf-editor :is(input,select) {
+  display: block;
+  min-height: 50px;
+  border: 1px solid #a3b09b;
+  background: #fffef9;
+  border-radius: 12px;
+  color: #203d36;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  min-width: 0;
+  width: 100%;
+  text-overflow: ellipsis;
+  padding: 9px 10px;
+}
+.shelf-editor :is(input,select,button):focus-visible { outline: 3px solid #2e7568; outline-offset: 2px; }
+.shelf-editor button {
+  min-height: 50px;
+  padding: 9px 14px;
+  background: #ffedca;
+  border-radius: 13px;
+  border: 1px solid #c69962;
+  box-shadow: 0 2px 0 #c18e57;
+  color: #4e3d24;
+  font-weight: 750;
+  font-size: 1rem;
+  touch-action: manipulation;
+}
+.shelf-editor button:disabled { box-shadow: none; opacity: .64; }
+.shelf-editor [data-links] { margin-top: 14px; }
+.shelf-editor li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  list-style: none;
+}
+.shelf-editor li span { min-width: 0; overflow-wrap: anywhere; }
+.shelf-editor li small { display: block; font-size: .9rem; color: #526b64; }
+.shelf-editor li button { color: #863b2c; background: #fff4ec; border-color: #d8a48e; box-shadow: none; }
+.shelf-editor .shelf-error:not(:empty) { margin-top: 8px; font-weight: 700; color: #963c28; }
+.shelf-editor [aria-invalid=true] { border-color: #963c28; }
+.shelf-editor .shelf-bottom {
+  position: sticky;
+  bottom: 0;
+  border-top: 1px solid #dec096;
+  background: #fff3dc;
+  padding: 12px clamp(14px, 3vw, 26px) 16px;
+}
+.shelf-editor .shelf-actions,
+.shelf-editor .shelf-status {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+}
+.shelf-editor .shelf-status:not(:has(p:empty)) { margin-bottom: 10px; }
+.shelf-editor .shelf-status p {
+  font-size: .9375rem;
+  margin-right: auto;
+  overflow-wrap: anywhere;
+  max-height: 13vh;
+  overflow: auto;
+}
+.shelf-editor [data-cancel],
+.shelf-editor [data-undo] { background: transparent; border-color: #beb18e; color: #305a4c; box-shadow: none; }
+.shelf-editor [data-save] { background: var(--pine); border-color: #194c41; color: #fff9e9; box-shadow: 0 2px 0 #123f37; }
+@media (max-width: 660px) {
+  .shelf-editor { border-width: 4px; border-radius: 20px; }
+  .shelf-editor .shelf-fields { grid-template-columns: minmax(0, 1fr); }
+  .shelf-editor section { padding: 12px; }
+  .shelf-editor .shelf-actions { gap: 8px; }
+  .shelf-editor .shelf-actions button { padding: 8px; flex-grow: 1; }
+  .shelf-editor .shelf-bottom { padding: 10px 12px 13px; }
+}
+@media (max-height: 540px) {
+  .shelf-editor .shelf-bottom { position: static; }
+}

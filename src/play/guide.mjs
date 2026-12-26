@@ -1,3 +1,7 @@
+import { learningIds, careIds } from '../outdoor/catalog.mjs';
+import { learningDemo } from '../outdoor/learn.mjs';
+import { careIcon } from '../outdoor/care-icons.mjs';
+import { picture } from './voice-pictures.mjs';
 import { Group } from 'three';
 import { C, group, jade, red, honey, sea, milk, TAU, ink } from './wood.mjs';
 import { shape } from './train.mjs';
@@ -12,7 +16,8 @@ export function guide(k, s) {
   const a = group(root, -1.07, 0.04, 0.139),
     b = group(root, 1.07, 0.04, 0.139);
   const L = s.level;
-  for (const [n, p] of [a, b].entries()) {
+  if (learningIds.has(s.id)) learningDemo(k, s, a, b);
+  else for (const [n, p] of [a, b].entries()) {
     const x = n ? 0.0 : -0.41;
     if (s.id === 'estacao') {
       if (!n) shape(k, group(p, 0.4, 0, 0), 'triangle', red, 0.66, true);
@@ -67,6 +72,17 @@ export function guide(k, s) {
       slab(p, 1.33, 0.28, 0.1, sea, 0, -0.171, 0.0);
       for (const q of [-0.453, 0.453]) slab(p, 0.38, 0.317, 0.115, C.oak, q, 0.032, 0.07);
       slab(p, 0.435, 0.31, 0.14, red, 0, n ? 0.032 : 0.34, 0.078);
+    } else if (careIds.has(s.id)) {
+      const motif = { calma: 'flower', sentir: 'feliz', frases: 'play', dia: 'sun' }[s.id];
+      careIcon(k, p, motif, n ? -0.2 : 0, 0, 0.04, n && s.id === 'calma' ? 1.08 : 0.8);
+      if (n && s.id !== 'calma') k.check(p, 0.34, -0.138, 0.18, 0.78, jade);
+    } else if (s.id === 'voz') {
+      if (!n) picture(k, p, 'agua').scale.setScalar(1.04);
+      else {
+        slab(p, 1.25, 0.78, 0.19, jade);
+        slab(p, 0.23, 0.22, 0.14, jade, -0.28, -0.357).rotation.z = Math.PI / 4;
+        for (const x of [-0.32, 0, 0.32]) disk(p, x, 0, 0.101, 0.083, milk);
+      }
     } else {
       for (const x of [-0.439, 0, 0.439]) disk(p, x, x * 0.42, 0.08, 0.156, n ? jade : honey);
       ball(p, n ? 0.433 : -0.439, n ? 0.18 : -0.175, 0.214, 0.188, 0.158, 0.101, 0x609544);

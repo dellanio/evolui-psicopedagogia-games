@@ -26,10 +26,11 @@ try {
   await page.context().setOffline(true);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(pathToFileURL(resolve('dist/Evolui-3D.html')).href);
+  await page.locator('#evolui-loading').waitFor({ state: 'hidden', timeout: 30000 });
   await page.locator('#world canvas').waitFor({ timeout: 30000 });
   console.log('Visible canvas', Date.now() - start);
   await page.screenshot({ path: out + '/offline.png' });
-  await page.mouse.click(862, 644);
+  await page.mouse.click(862, 641);
   await page.waitForTimeout(400);
   const train = await page.screenshot({ path: out + '/trem.png' });
   console.log('Arrow focus', Date.now() - start);
@@ -56,7 +57,11 @@ try {
   await page.locator('#resume-game').click();
   assert.equal(await page.locator('.pair-card[aria-pressed=true]').count(), 1);
   await page.locator('#back').click();
-  assert.equal(await page.locator('.game-card').count(), 8);
+  assert.equal(await page.locator('.game-card').count(), 19);
+  assert.deepEqual(
+    await page.locator('.catalog-grid').evaluateAll((grids) => grids.map((g) => g.children.length)),
+    [8, 11],
+  );
   assert.deepEqual(errors, []);
   console.log('OK — HTML local sem rede, foco no trem, retorno à mesma vista e pausa com carta preservada.');
 } finally {

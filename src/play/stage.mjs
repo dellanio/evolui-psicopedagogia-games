@@ -1,3 +1,8 @@
+import { careIds, learningIds } from '../outdoor/catalog.mjs';
+import { learningChoices } from '../outdoor/learn-rules.mjs';
+import { careChoices } from '../outdoor/care-state.mjs';
+import { voiceEffect } from '../games/voz.mjs';
+import { pages, voiceEnabled, stopSpeech } from '../voice.mjs';
 import { storyLabel } from './book.mjs';
 import * as T from 'three';
 import { DEG, closestYaw, clamp } from '../room/layout.mjs';
@@ -6,7 +11,7 @@ import { builders } from './stations.mjs';
 import { controls } from './controls.mjs';
 import { start, play } from './rules.mjs';
 import { guide, flowerGate } from './guide.mjs';
-import { tap, silence } from '../room/sound.mjs';
+import { tap, silence, chime } from '../room/sound.mjs';
 
 const smooth = (u) => u * u * (3 - 2 * u);
 const lerp = T.MathUtils.lerp;
@@ -36,8 +41,10 @@ export function openStage({
   pause,
   changed,
   title,
+  outdoors = false,
 }) {
   const id = station.userData.gameId;
+  const speaking = id === 'voz' || id === 'frases';
   const prop = station.getObjectByName('brinquedo-' + id);
   const plaque = station.getObjectByName('placa-' + id);
   const k = workshop(),
@@ -54,15 +61,17 @@ export function openStage({
   canvas.setAttribute('aria-label', title);
   const ui = controls(container, action);
   ui.layer.setAttribute('aria-label', title);
+  if (outdoors) ui.tray.firstChild.setAttribute('aria-label', 'Voltar ao jardim');
   const media = matchMedia('(prefers-reduced-motion: reduce)');
   let flight,
     actors = new Map(),
-    s = start(id, settings.level),
+    s = speaking ? { ...start(id, 1), voice: voiceEnabled() } : start(id, settings.level),
     layout,
     content,
     demo,
     spots = [],
     folds = [],
+    loop, elapsed = 0,
     frame = 0,
     held = false,
     closing = false,
@@ -74,13 +83,24 @@ export function openStage({
     effect = 0,
     tip,
     activated = false;
-  const moving = () => settings.motion && !media.matches,
+  const moving = () => !outdoors && settings.motion && !media.matches,
     animated = () => settings.animate && !media.matches;
   function project() {
     camera.updateMatrixWorld();
     world.updateWorldMatrix(true, true);
     const { W, H, unit } = layout;
     const projected = spots.map((o) => {
+      if (Array.isArray(o.size)) {
+        const [width, height] = o.size;
+        const corner = (a, b) => new T.Vector3(width * a, height * b, 0)
+          .applyMatrix4(o.node.matrixWorld).project(camera);
+        const topLeft = corner(-0.5, 0.5), topRight = corner(0.5, 0.5);
+        const bottomLeft = corner(-0.5, -0.5), bottomRight = corner(0.5, -0.5);
+        const left = Math.min(topLeft.x, bottomLeft.x);
+        const right = Math.max(topRight.x, bottomRight.x);
+        return { ...o, x: (2 + left + right) * W / 4, y: (2 - topLeft.y - bottomLeft.y) * H / 4,
+          w: Math.max(48, (right - left) * W / 2), h: Math.max(48, (topLeft.y - bottomLeft.y) * H / 2) };
+      }
       const p = o.node.getWorldPosition(new T.Vector3()).project(camera);
       const size = Math.max(48, Math.round(o.size * unit * 0.94));
       return { ...o, x: ((1 + p.x) * W) / 2, y: ((1 - p.y) * H) / 2, w: size, h: size };
@@ -133,14 +153,16 @@ export function openStage({
     content = group(world);
     spots = [];
     folds = [];
+    loop = null;
     celebration = null;
     actors = new Map();
     flight = null;
     effect = 0;
     tip = null;
     const actor = (key, node) => actors.set(key, node);
-    const hit = (node, key, label, size = 1.12, selected) => spots.push({ node, key, label, size, selected });
-    builders[id]({ k, g: content, s, hit, actor, fold: (fn) => folds.push(fn), ...layout });
+    const hit = (node, key, label, size = 1.12, selected, disabled = false) =>
+      spots.push({ node, key, label, size, selected, disabled });
+    builders[id]({ k, g: content, s, hit, actor, loop: fn => { loop = fn; }, fold: (fn) => folds.push(fn), ...layout });
     if (s.done) {
       const joy = group(content, 0, 0, 0.64);
       for (let i = 0; i < 8; i++) {
@@ -160,6 +182,10 @@ export function openStage({
     const current = resources(content);
     for (const item of old) if (!current.has(item)) item.dispose();
     arrange(1);
+    if (!message || message === title || message.startsWith('Nível ')) {
+      if (learningIds.has(id)) message = learningChoices(s).prompt;
+      if (careIds.has(id)) message = careChoices(s).prompt;
+    }
     ui.draw(s, project(), s.id === 'emocoes' && !s.done ? storyLabel(s) : message);
     ui.buttons.inert = progress < 1 || closing;
   }
@@ -192,22 +218,22 @@ export function openStage({
       .multiplyScalar(
         1 -
           open *
-            {
+            ({
               pares: 0.32,
               emocoes: 0.41,
               rotina: 0.37,
               trilhas: 0.73,
-              construcao: 0.66,
+              voz: 0.74,
               jardim: 0.61,
               mercado: 0.52,
               estacao: 0.46,
-            }[id],
+            }[id] ?? 0.72),
       );
     prop.position.z = origin.z - open * 0.18;
     prop.position.y =
       origin.y +
       open *
-        ({ estacao: 0.405, mercado: 0.18, pares: 0.04, construcao: 0.22, jardim: 0.24, trilhas: 0.1 }[id] ||
+        ({ estacao: 0.405, mercado: 0.18, pares: 0.04, voz: 0.195, jardim: 0.24, trilhas: 0.1 }[id] ||
           0.08);
     for (const fn of folds) fn(open);
     const d = 0.47;
@@ -233,6 +259,8 @@ export function openStage({
     }
   }
   function showGuide(force = false) {
+    // Requests should be available immediately, without an animated prompt.
+    if ((speaking || careIds.has(id)) && !force) return;
     const token = id + s.level + (s.phase || '');
     if (!force && seen.has(token)) return;
     seen.add(token);
@@ -311,8 +339,12 @@ export function openStage({
       else if (tip) tip.scale.setScalar(1 + amount * 0.115);
       if (celebration) celebration.scale.setScalar(0.514 + amount * 0.1);
     }
+    if (loop && animated() && !closing) {
+      elapsed += Math.min(dt, 100) / 1000;
+      loop(elapsed);
+    }
     renderer.render(camera.parent, camera);
-    if (progress < 1 || closing || (demoTime >= 0 && animated()) || effect > 0) request();
+    if (progress < 1 || closing || (demoTime >= 0 && animated()) || effect > 0 || (loop && animated())) request();
     else prev = 0;
   }
   function action(type, key) {
@@ -337,23 +369,45 @@ export function openStage({
     }
     if (type === 'again' || type === 'level') {
       const level = type === 'level' ? (s.level % 3) + 1 : s.level;
-      if (type === 'level') changed(level);
-      s = start(id, level, s.mode);
-      redraw('Nível ' + level);
+      if (speaking) {
+        stopSpeech();
+        s = { ...start(id, level), voice: s.voice };
+        redraw(id === 'voz' ? pages[level - 1] : title);
+      } else {
+        if (type === 'level') changed(level);
+        s = start(id, level, s.mode);
+        elapsed = 0;
+        redraw('Nível ' + level);
+      }
       showGuide();
       request();
       return;
     }
-    const { next, miss, hint } = play(s, key),
+    if (speaking) {
+      const result = play(s, key);
+      s = { ...result.next, notice: '' };
+      redraw(result.hint);
+      voiceEffect(key, result, (notice) => {
+        if (dead || closing || held) return;
+        s = { ...s, notice };
+        redraw(s.phrase + ' ' + notice);
+        request();
+      });
+      request();
+      return;
+    }
+    const { next, miss, hint, tone } = play(s, key),
       old = s;
     const source = id === 'estacao' ? 'piece:' + s.choice : key;
     const node = id === 'trilhas' ? actors.get('turtle') : spots.find((t) => t.key === source)?.node;
     const from = node?.getWorldPosition(new T.Vector3());
     s = next;
-    tap(settings.sound, !miss, settings.volume);
+    if (tone) chime(settings.sound, tone, settings.volume);
+    else if (!careIds.has(id) && id !== 'sequencia') tap(settings.sound, !miss, settings.volume);
+    if (id === 'calma' && key !== 'toggle') elapsed = 0;
     redraw(hint);
     if (s.phase !== old.phase && s.phase === 'care') showGuide();
-    movement(key, miss, from);
+    if (!careIds.has(id)) movement(key, miss, from);
     request();
   }
   function resize() {

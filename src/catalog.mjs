@@ -48,11 +48,11 @@ export const games = Object.freeze([
     color: '#e5d8f4',
   },
   {
-    id: 'construcao',
-    title: 'Construção em Dupla',
-    object: 'Ponte de blocos',
-    goal: 'Construir juntos, no próprio ritmo',
-    icon: '🧱',
+    id: 'voz',
+    title: 'Minha Voz',
+    object: 'Passarinho com balão de fala',
+    goal: 'Tocar em uma figura para dizer o que quero',
+    icon: '💬',
     color: '#ccece2',
   },
   {

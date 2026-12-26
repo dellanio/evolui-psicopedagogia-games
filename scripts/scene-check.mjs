@@ -1,6 +1,6 @@
 // Deterministic frame sampling of the actual renderer. The product clock is unchanged.
 import { prepare, out, browser, errors, external } from './test-lab.mjs';
-import { STATIONS, roomFov, DEG } from '../src/room/layout.mjs';
+import { STATIONS, START_POSE, roomFov, stationScale } from '../src/room/layout.mjs';
 import { PerspectiveCamera, Vector3 } from 'three';
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
@@ -40,11 +40,16 @@ try {
       await page.touchscreen.tap(rect.x + rect.width / 2, rect.y + rect.height / 2);
     };
     const lens = new PerspectiveCamera(roomFov(width / height), width / height, 0.042, 34);
-    lens.position.set(0, 1.77, 6.91);
-    lens.rotation.x = -0.115;
+    lens.position.set(START_POSE.x, 1.77, START_POSE.z);
+    lens.rotation.set(START_POSE.pitch, START_POSE.yaw, 0, 'YXZ');
     lens.updateMatrixWorld();
     const train = STATIONS.find((s) => s.id === 'estacao');
-    const pt = new Vector3(train.x, 1.318, train.z).project(lens);
+    // Aim at the actual engine instead of the empty gap between cars.
+    const pt = new Vector3(-0.69, 1.49, 0.013)
+      .multiplyScalar(stationScale(train))
+      .applyAxisAngle(new Vector3(0, 1, 0), train.yaw * 0.52)
+      .add(new Vector3(train.x, 0, train.z))
+      .project(lens);
     const start = async () => page.touchscreen.tap(((1 + pt.x) * width) / 2, ((1 - pt.y) * height) / 2);
     const original = await capture('sala');
     await start();

@@ -42,6 +42,7 @@ export function icon(ctx, id, x, y, size) {
   ctx.scale(size / 100, size / 100);
   ctx.translate(-50, -50);
   switch (id) {
+    case 'dia':
     case 'rotina':
       circle(50, 50, 41, blue);
       circle(50, 50, 34, milk);
@@ -148,11 +149,28 @@ export function icon(ctx, id, x, y, size) {
         leaf,
       );
       break;
-    case 'construcao':
-      rect(8, 40, 84, 39, 3, blue);
-      circle(50, 79, 22, milk);
-      rect(8, 31, 84, 12, 3, gold);
-      for (const l of [8, 74]) rect(l, 23, 18, 56, 2, rust);
+    case 'frases':
+    case 'voz':
+      rect(6, 11, 88, 65, 23, '#247579');
+      poly(
+        [
+          [29, 72],
+          [20, 91],
+          [51, 72],
+        ],
+        '#247579',
+      );
+      for (const l of [28, 50, 72]) circle(l, 44, 7, milk);
+      break;
+    case 'water':
+      ctx.beginPath();
+      ctx.moveTo(50, 7);
+      ctx.bezierCurveTo(40, 25, 18, 42, 18, 60);
+      ctx.bezierCurveTo(18, 102, 82, 102, 82, 60);
+      ctx.bezierCurveTo(82, 42, 60, 25, 50, 7);
+      ctx.fillStyle = '#3186b7';
+      ctx.fill();
+      circle(35, 61, 7, milk);
       break;
     case 'trilhas':
       circle(22, 45, 15, '#85a459');
@@ -202,6 +220,8 @@ export function icon(ctx, id, x, y, size) {
       rect(22, 36, 20, 16, 4, milk);
       rect(43, 36, 39, 17, 4, blue);
       break;
+    case 'sentir':
+      id='happy';
     case 'happy':
     case 'worried':
       for (const l of [25, 41, 62, 78]) circle(l, 29, 16, '#714025');
@@ -217,6 +237,33 @@ export function icon(ctx, id, x, y, size) {
         4,
       );
       break;
+    case 'calma':
+      circle(41, 57, 32, blue);
+      circle(32, 48, 10, milk);
+      circle(77, 23, 14, blue);
+      break;
+    case 'bolinha':
+      circle(50, 50, 37, rust);
+      circle(36, 36, 10, milk);
+      break;
+    case 'sequencia':
+      for (const [i, color] of [blue, gold, rust].entries())
+        rect(14+i*26, 14+i*6, 21, 72-i*12, 7, color);
+      break;
+    case 'sombra':
+      circle(50, 54, 33, dark);
+      for (const l of [25,75]) circle(l, 28, 15, dark);
+      break;
+    default:
+      if (id.startsWith('link-')) {
+        circle(50, 50, 43, blue);
+        line([[31,69],[68,32]],milk,9);
+        line([[33,32],[68,32],[68,67]],milk,9);
+      } else {
+        rect(13,53,35,32,5,rust);
+        rect(53,53,35,32,5,blue);
+        poly([[23,47],[50,9],[77,47]],gold);
+      }
   }
   ctx.restore();
 }
@@ -241,7 +288,7 @@ export function plaque(s) {
     c.font = '900 88px "Trebuchet MS", "DejaVu Sans", sans-serif';
     c.textAlign = 'center';
     c.fillStyle = '#183d3a';
-    c.fillText(first, 462, 105, 476);
+    c.fillText(first, 462, lines.length ? 105 : 160, 476);
     c.fillText(lines.join(' '), 462, 204, 476);
     for (const x of [29, 739]) circle(x, 128, 8, '#995930');
   });

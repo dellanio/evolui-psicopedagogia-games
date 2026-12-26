@@ -1,7 +1,9 @@
+import { stopSpeech } from '../voice.mjs';
 // Short non-musical wood taps. Only create an audio context after a user gesture.
 let context;
 const playing = new Set();
 export function silence() {
+  stopSpeech();
   for (const source of playing) {
     source.stop();
     source.disconnect();
@@ -38,4 +40,24 @@ export function tap(enabled, deep = false, volume = 0.5) {
   } catch {
     /* Sound is optional on browsers that restrict Web Audio. */
   }
+}
+
+// One soft note per successful touch. There is no automatic soundtrack.
+export function chime(enabled, hz, volume = 0.5) {
+  if (!enabled || !volume || !Number.isFinite(hz) || !window.AudioContext) return;
+  try {
+    context ??= new AudioContext();
+    if (context.state === 'suspended') context.resume().catch(() => {});
+    silence();
+    const tone = context.createOscillator(), gain = context.createGain(), now = context.currentTime;
+    tone.frequency.value = hz;
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.13 * volume, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.46);
+    tone.connect(gain).connect(context.destination);
+    playing.add(tone);
+    tone.onended = () => { playing.delete(tone); tone.disconnect(); gain.disconnect(); };
+    tone.start(now);
+    tone.stop(now + 0.47);
+  } catch {}
 }

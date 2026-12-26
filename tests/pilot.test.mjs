@@ -32,7 +32,7 @@ test('a sala começa silenciosa e guarda cada preferência separadamente', () =>
 test('a ordem física preserva as oito rotas, raposa e trem na frente', () => {
   assert.deepEqual(
     CLOCKWISE.map((s) => s.id),
-    ['rotina', 'emocoes', 'jardim', 'pares', 'estacao', 'mercado', 'construcao', 'trilhas'],
+    ['rotina', 'emocoes', 'jardim', 'pares', 'estacao', 'mercado', 'voz', 'trilhas'],
   );
   for (const s of CLOCKWISE) assert.equal(routeGame(s.id).title, s.title);
   assert.equal(CLOCKWISE[3].degrees, -CLOCKWISE[4].degrees);

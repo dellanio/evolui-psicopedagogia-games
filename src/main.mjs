@@ -1,10 +1,23 @@
+import './games/construcao.css';
+import { beginLoading } from './loading.mjs';
+import './outdoor/yard.css';
+import './outdoor/organize.css';
+import './outdoor/accessible.css';
+import { careIds, learningIds, findActivity } from './outdoor/catalog.mjs';
+import { loadShelves, saveShelves, visitLink, pageCount } from './outdoor/shelves.mjs';
+import { organize } from './outdoor/organize.mjs';
+let shelves = loadShelves();
+const escapeText = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const itemById = id => findActivity(id) || [...shelves.room, ...shelves.garden].find(t => t.id === id);
+import { pages } from './voice.mjs';
 import { symbol } from './play/controls.mjs';
 import './style.css';
 import './games/jardim-pares.css';
 import './games/estacao-rotina.css';
 import './games/mercado-emocoes.css';
-import './games/construcao-trilhas.css';
-import { games, roomSettings, routeGame } from './catalog.mjs';
+import './games/trilhas.css';
+import './games/voz.css';
+import { roomSettings } from './catalog.mjs';
 import { tap, silence } from './room/sound.mjs';
 const modules = import.meta.glob('./games/*.mjs');
 let roomNode = null,
@@ -52,23 +65,29 @@ function settingsMarkup() {
 function header(game = null) {
   return `<header class="topbar"><button id="home" class="brand" aria-label="Voltar à escola Evolui"><span class="brand-icon" aria-hidden="true">✿</span><span><strong>evolui<span class="brand-dot">.</span></strong><small>ESCOLA DE DESCOBERTAS</small></span></button><div class="topbar-tools">${settingsMarkup()}${game ? '<button id="back" class="primary">← Escola</button>' : ''}</div></header>`;
 }
-function wireHeader() {
+function wireHeader(voicePage) {
   byId('home').addEventListener('click', () => switchView('room'));
   let back = byId('back');
   if (back) back.addEventListener('click', () => renderHome());
   const level = byId('level');
-  level.value = String(settings.level);
+  if (voicePage) {
+    level.parentElement.firstChild.textContent = 'Prancha ';
+    level.setAttribute('aria-label', 'Prancha de comunicação');
+    pages.forEach((name, i) => { level.options[i].textContent = name; });
+  }
+  level.value = String(voicePage || settings.level);
   level.addEventListener('change', () => {
+    if (voicePage) return renderGame('voz', Number(level.value));
     settings = roomSettings({ ...settings, level: Number(level.value) });
     save();
     if (active) renderGame(active.id);
   });
   byId('motion').addEventListener('click', () => (active ? togglePause(true) : openPanel('settings')));
 }
-function catalog() {
+function catalog(games) {
   return `<div class="catalog-grid">${games
     .map((g, i) => {
-      return `<button class="game-card" data-game="${g.id}"><span class="card-photo" style="background:${g.color};display:grid;place-items:center;font-size:5rem" aria-hidden="true">${g.icon}<span class="card-index">${i + 1}</span></span><span class="card-title">${g.title}</span><span class="card-goal">${g.goal}</span><span class="card-play">Brincar <span aria-hidden="true">→</span></span></button>`;
+      return `<button class="game-card" data-game="${g.id}"><span class="card-photo" style="background:${g.color};display:grid;place-items:center;font-size:5rem" aria-hidden="true">${g.icon}<span class="card-index">${i + 1}</span></span><span class="card-title">${escapeText(g.title)}</span><span class="card-goal">${g.goal}</span><span class="card-play">Brincar <span aria-hidden="true">→</span></span></button>`;
     })
     .join('')}</div>`;
 }
@@ -76,55 +95,88 @@ function switchView(next) {
   view = next;
   renderHome();
 }
-async function renderHome() {
+// A new route supersedes any pending module import on the old route.
+let screenLoad;
+async function loadingScreen(label, immediate, render) {
   clean();
   const token = revision;
+  const load = beginLoading(label, { immediate });
+  screenLoad?.done();
+  screenLoad = load;
+  let focus;
+  try {
+    if (immediate) await load.painted();
+    if (token === revision) focus = await render(token, load);
+  } finally {
+    if (screenLoad === load) screenLoad = null;
+    await load.done();
+  }
+  if (token === revision && focus?.isConnected) focus.focus({ preventScroll: true });
+}
+
+function renderHome() {
+  const list = view === 'list';
+  const heavy = list ? shelves.garden.length > 80 : !roomNode || !scene || roomError;
+  return loadingScreen(list ? 'Organizando os jogos…' : 'Preparando a escola…', heavy, showHome);
+}
+async function showHome(token, load) {
   titleTab('Escola de descobertas');
   document.body.classList.toggle('immersive', view === 'room');
   if (view === 'list') {
     app.innerHTML =
       header() +
-      `<main id="main"><section class="welcome"><div><span class="eyebrow">MODO ALTERNATIVO</span><h1>O que vamos brincar?</h1><p>Escolha a atividade, no seu ritmo.</p></div><button id="room-tab" class="primary">← Voltar à sala 3D</button></section><section class="list-section">${catalog()}</section><footer><span>✿ evolui.</span><p>Jogos de aprendizagem e diversão. Não substituem acompanhamento profissional.</p></footer></main>`;
+      `<main id="main"><section class="welcome"><div><span class="eyebrow">MODO ALTERNATIVO</span><h1>O que vamos brincar?</h1><p>Escolha a atividade, no seu ritmo.</p></div><button id="room-tab" class="primary">← Voltar à sala 3D</button></section><section class="list-section"><h2>Sala</h2>${catalog(shelves.room)}<h2>Jardim da Ciranda</h2>${catalog(shelves.garden)}</section><footer><span>✿ evolui.</span><p>Jogos de aprendizagem e diversão. Não substituem acompanhamento profissional.</p></footer></main>`;
     wireHeader();
     byId('room-tab').addEventListener('click', () => switchView('room'));
     app
       .querySelectorAll('[data-game]')
       .forEach((button) => button.addEventListener('click', () => renderGame(button.dataset.game)));
-    if (previousGame) app.querySelector('[data-game="' + previousGame + '"]')?.focus();
+    if (previousGame) return app.querySelector('[data-game="' + previousGame + '"]');
     return;
   }
   if (roomNode && scene && !roomError) {
     app.replaceChildren(roomNode);
     scene.resume(settings);
-    if (returnControl?.isConnected) returnControl.focus({ preventScroll: true });
-    else byId('world').querySelector('canvas')?.focus({ preventScroll: true });
-    return;
+    if (scene.outdoors()) titleTab('Jardim da Ciranda');
+    return returnControl?.isConnected ? returnControl : byId('world').querySelector('canvas');
   }
   // Na entrada a cena ocupa toda a tela. Apenas controles de acesso por
   // tecnologias assistivas entram na árvore de acessibilidade; ficam visíveis
   // quando focados por teclado, nunca cobrem o cenário por padrão.
   app.innerHTML = `<main id="main" class="immersive-room" aria-label="Sala circular da Evolui">
-    <div id="world" role="region" aria-label="Sala de aula 3D navegável. Arraste o mouse ou o dedo para olhar; toque no chão para andar e toque em objetos para brincar."><div class="scene-loading" role="status">Preparando a escola…</div></div>
+    <div id="world" role="region" aria-label="Sala de aula 3D navegável. Deslize o dedo para olhar. Toque no chão para andar e nos objetos para brincar."></div>
     <nav class="accessible-controls" aria-label="Alternativas acessíveis para navegar na escola">
       <button id="pause-room" class="accessible-only">Pausar e ajustar a sala</button><button id="list-tab" class="accessible-only">Lista de jogos (modo acessível)</button>
       <button id="reset-camera" class="accessible-only">Voltar ao início</button>
       ${['forward', 'back', 'left', 'right', 'turnLeft', 'turnRight'].map((direction, i) => `<button class="accessible-only" data-move="${direction}">${['Andar para frente', 'Andar para trás', 'Andar à esquerda', 'Andar à direita', 'Girar à esquerda', 'Girar à direita'][i]}</button>`).join('')}
-      ${games.map((g) => `<button class="accessible-only" data-game="${g.id}">Abrir ${g.title}</button>`).join('')}
+      <button id="outdoor-tab" class="accessible-only">Abrir o Jardim da Ciranda</button>
+      ${shelves.room.map((g) => `<button class="accessible-only" data-game="${g.id}">Abrir ${escapeText(g.title)}</button>`).join('')}
     </nav></main>`;
+  byId('outdoor-tab').onclick = () => scene?.garden();
   byId('pause-room').onclick = () => openPanel();
   byId('list-tab').addEventListener('click', () => switchView('list'));
   app
     .querySelectorAll('[data-game]')
     .forEach((button) => button.addEventListener('click', () => scene?.enter(button.dataset.game)));
   try {
+    load.set('Carregando a sala…');
     const { mountSchool } = await import('./school-scene.mjs');
+    if (token !== revision) return;
+    load.set('Arrumando os brinquedos…');
+    await load.painted();
     if (token !== revision) return;
     roomError = false;
     roomNode = byId('main');
     scene = mountSchool(byId('world'), {
       ...settings,
+      shelves,
+      onZone: outdoors => {
+        titleTab(outdoors ? 'Jardim da Ciranda' : 'Escola de descobertas');
+        byId('main')?.setAttribute('aria-label', outdoors ? 'Jardim da Ciranda' : 'Sala circular da Evolui');
+        byId('world')?.setAttribute('aria-label', outdoors ? 'Estante do jardim' : 'Sala circular. Toque na porta para abrir o jardim.');
+      },
       onSelect: (id) => {
-        titleTab(routeGame(id).title);
+        titleTab(itemById(id).title);
       },
       getSettings: () => settings,
       onLevel: (n) => {
@@ -142,6 +194,7 @@ async function renderHome() {
         } else openPanel(action);
       },
     });
+    load.set('Mostrando a sala…');
     if (byId('room-panel')?.open) scene.hold();
     byId('reset-camera').addEventListener('click', () => scene?.reset());
     app
@@ -152,39 +205,53 @@ async function renderHome() {
     console.warn('Sala 3D indisponível:', e.message);
     document.body.classList.remove('immersive');
     byId('world').innerHTML =
-      '<div class="room-fallback"><span aria-hidden="true">✿</span><h2>Vamos abrir a lista de jogos?</h2><p>A sala 3D não está disponível neste aparelho. Todas as brincadeiras continuam acessíveis.</p><button class="primary" id="fallback-list">Ver os oito jogos →</button></div>';
+      '<div class="room-fallback"><span aria-hidden="true">✿</span><h2>Vamos abrir a lista de jogos?</h2><p>A sala 3D não está disponível neste aparelho. Todas as brincadeiras continuam acessíveis.</p><button class="primary" id="fallback-list">Ver todos os jogos →</button></div>';
     byId('fallback-list').addEventListener('click', () => switchView('list'));
   }
 }
-async function renderGame(id) {
+async function renderGame(id, page = 1) {
   if (!active && view === 'room') returnControl = document.activeElement;
   previousGame = id;
-  const game = routeGame(id);
+  const game = itemById(id);
+  if (game?.url) return visitLink(game);
   if (!game) return renderHome();
-  clean();
+  return loadingScreen('Abrindo ' + game.title + '…', false,
+    (token, load) => showGame(game, page, token, load));
+}
+async function showGame(game, page, token, load) {
+  const { id } = game;
   document.body.classList.remove('immersive');
   active = game;
   tap(settings.sound, true, settings.volume);
-  const token = revision;
   titleTab(game.title);
   app.innerHTML =
     header(game) +
-    `<main id="main" class="game-page"><div class="game-heading"><div><span class="eyebrow">ATIVIDADE ${games.indexOf(game) + 1} DE 8</span><h1 id="game-title" tabindex="-1">${game.title}</h1><p>${game.goal}. Sem pressa, você pode repetir quando quiser.</p></div><div class="game-actions"><button id="pause-game" class="quiet-button" aria-pressed="false">Ⅱ Pausar</button><button id="restart-game" class="quiet-button">↻ Recomeçar</button></div></div><section class="game-panel" style="--game-accent:${game.color}" aria-labelledby="game-title"><div id="game-board"></div></section><div id="feedback" class="feedback" role="status" aria-live="polite"></div><div id="finish" class="finish" hidden><div class="finish-icon" aria-hidden="true">✿</div><div><strong id="finish-text"></strong><p>O que quer fazer agora?</p></div><button id="repeat" class="primary">Jogar de novo</button><button id="finish-home" class="quiet-button">Voltar à escola</button></div><footer><span>✿ evolui.</span><p>Você pode pausar ou voltar sempre que quiser.</p></footer></main>`;
-  wireHeader();
+    `<main id="main" class="game-page"><div class="game-heading"><div><span class="eyebrow">ATIVIDADE DA CIRANDA</span><h1 id="game-title" tabindex="-1">${game.title}</h1><p>${game.goal}. Sem pressa, você pode repetir quando quiser.</p></div><div class="game-actions"><button id="pause-game" class="quiet-button" aria-pressed="false">Ⅱ Pausar</button><button id="restart-game" class="quiet-button">↻ Recomeçar</button></div></div><section class="game-panel" style="--game-accent:${game.color}" aria-labelledby="game-title"><div id="game-board"></div></section><div id="feedback" class="feedback" role="status" aria-live="polite"></div><div id="finish" class="finish" hidden><div class="finish-icon" aria-hidden="true">✿</div><div><strong id="finish-text"></strong><p>O que quer fazer agora?</p></div><button id="repeat" class="primary">Jogar de novo</button><button id="finish-home" class="quiet-button">Voltar à escola</button></div><footer><span>✿ evolui.</span><p>Você pode pausar ou voltar sempre que quiser.</p></footer></main>`;
+  wireHeader(id === 'voz' ? page : null);
+  if (careIds.has(id) || id === 'memoria') byId('level').parentElement.hidden = true;
   byId('pause-game').onclick = () => togglePause(true);
   byId('game-board').addEventListener('click', (e) => {
-    if (!paused && e.target.closest('button')) tap(settings.sound, false, settings.volume);
+    if (id !== 'voz' && !paused && e.target.closest('button')) tap(settings.sound, false, settings.volume);
   });
-  byId('restart-game').addEventListener('click', () => renderGame(id));
+  byId('restart-game').addEventListener('click', () => renderGame(id, page));
   byId('repeat').addEventListener('click', () => renderGame(id));
   byId('finish-home').addEventListener('click', () => renderHome());
   try {
-    const { mount } = await modules['./games/' + id + '.mjs']();
+    let mount;
+    if (careIds.has(id) || learningIds.has(id)) {
+      const { mountAlternative } = await import('./outdoor/accessible.mjs');
+      mount = (root, ctx) => mountAlternative(id, root, ctx);
+    } else {
+      ({mount} = await modules['./games/' + (game.launch || id) + '.mjs']());
+    }
     if (token !== revision) return;
+    load.set('Preparando a atividade…');
     let d = mount(byId('game-board'), {
-      level: settings.level,
+      level: id === 'voz' ? page : (game.level || settings.level),
       settings: {
         ...settings,
+        get sound() { return settings.sound; },
+        get volume() { return settings.volume; },
         get motion() {
           return settings.animate;
         },
@@ -207,8 +274,8 @@ async function renderGame(id) {
     byId('game-board').textContent =
       'Não foi possível abrir este jogo. Você pode voltar ou tentar novamente.';
   }
-  byId('game-title').focus({ preventScroll: true });
   window.scrollTo({ top: 0, behavior: 'instant' });
+  return byId('game-title');
 }
 
 function togglePause(value) {
@@ -223,6 +290,7 @@ function openPanel(reason = 'pause') {
   scene?.hold();
   silence();
   const playing = !!scene?.playing();
+  const outside = scene?.outdoors();
   const room = !active && view === 'room' && !playing;
   const panel = document.createElement('dialog');
   panel.id = 'room-panel';
@@ -230,13 +298,15 @@ function openPanel(reason = 'pause') {
   panel.innerHTML = `
     <div class="pause-head">
       <span class="pause-icon" aria-hidden="true">Ⅱ</span>
-      <div><h2 id="panel-heading">${reason === 'rest' ? 'Cantinho de descanso' : room || active ? 'Pausa' : 'Ajustes'}</h2>
+      <div><h2 id="panel-heading">${reason === 'garden-error' ? 'O jardim não abriu. Tente de novo ou veja a lista de jogos.' : reason === 'rest' ? 'Cantinho de descanso' : room || active ? 'Pausa' : 'Ajustes'}</h2>
       <p>${active || playing ? 'Sua brincadeira espera por você.' : room ? 'Explore no seu ritmo.' : 'Escolha como brincar.'}</p></div>
     </div>
     <div class="pause-actions">
       <button class="primary" id="resume-game" autofocus>${symbol('resume')}Continuar</button>
-      ${room ? '<button class="quiet-button" id="entry">Voltar à entrada</button><button class="quiet-button" id="direct">' + symbol('list') + 'Ver os oito jogos</button>' : ''}
-      ${active || playing ? '<button class="quiet-button" id="back-to-room">' + symbol('house') + 'Voltar à sala</button>' : ''}
+      ${room && !outside ? '<button class="quiet-button" id="open-garden">Jardim da Ciranda</button>' : ''}
+      ${room ? '<button class="quiet-button" id="entry">Voltar à entrada</button><button class="quiet-button" id="direct">' + symbol('list') + 'Ver todos os jogos</button>' : ''}
+      ${active || playing ? '<button class="quiet-button" id="back-to-room">' + symbol('house') + (outside && playing ? 'Voltar ao jardim' : 'Voltar à sala') + '</button>' : ''}
+      ${!active && !playing ? '<button class="quiet-button" id="organize">Organizar jogos · Adultos</button>' : ''}
     </div>
     <fieldset><legend>Ajustes</legend>
     ${[
@@ -252,7 +322,7 @@ function openPanel(reason = 'pause') {
     <label>Volume dos sons<input type="range" id="volume" min="0" max="100" step="5" value="${Math.round(settings.volume * 100)}"></label>
     <label>Exploração<select id="mode"><option value="assistido">Assistida</option><option value="livre">Livre</option></select></label>
     </fieldset>
-    ${room ? '<p class="pause-hint">Arraste para olhar e toque no chão para andar. As setas mostram cada brinquedo. Toque em uma janela ou pressione Esc para pausar.</p>' : ''}`;
+    ${room && !outside ? '<p class="pause-hint">Arraste para olhar e toque no chão para andar. As setas mostram cada brinquedo. Toque em uma janela ou pressione Esc para pausar.</p>' : ''}`;
   document.body.append(panel);
   panel.showModal();
   function leave(fn) {
@@ -296,7 +366,41 @@ function openPanel(reason = 'pause') {
     e.preventDefault();
     leave();
   };
+  if (byId('organize')) byId('organize').onclick = () => {
+    const page = scene?.page() ?? 0;
+    const before = shelves.garden.length;
+    panel.close();
+    panel.remove();
+    save();
+    const dialog = organize({
+      ...shelves,
+      onSave(room, garden) {
+        shelves = saveShelves(room,garden);
+      }
+    });
+    dialog.addEventListener('close', async () => {
+      if (dialog.returnValue !== 'saved') {
+        if (room) scene?.resume(settings);
+        return;
+      }
+      const update = beginLoading('Organizando os brinquedos…', { immediate: room });
+      try {
+        if (room) await update.painted();
+        scene?.destroy();
+        scene=null;
+        roomNode=null;
+        await renderHome();
+        if (outside && room) {
+          update.set('Preparando o jardim…');
+          await scene?.garden(shelves.garden.length>before ? pageCount(shelves.garden)-1 : page);
+        }
+      } finally {
+        await update.done();
+      }
+    },{once:true});
+  };
   if (room) {
+    if (!outside) byId('open-garden').onclick=()=>leave(()=>scene?.garden());
     byId('entry').onclick = () => leave(() => scene?.reset());
     byId('direct').onclick = () => leave(() => switchView('list'));
   }
@@ -304,7 +408,7 @@ function openPanel(reason = 'pause') {
   if (active) byId('back-to-room').onclick = () => leave(() => switchView('room'));
 }
 window.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || byId('room-panel')) return;
+  if (e.key !== 'Escape' || !byId('evolui-loading').hidden || document.querySelector('dialog[open]')) return;
   e.preventDefault();
   if (active) togglePause(true);
   else if (view === 'room') openPanel();

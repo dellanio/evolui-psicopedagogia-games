@@ -1,0 +1,68 @@
+.voice-board {
+  color: #163c39;
+  background: #8cb4a1;
+  padding: clamp(10px,2vw,24px);
+  border: 8px solid #d99e67;
+  border-radius: 28px;
+  display: grid;
+  gap: 16px;
+  text-align: center;
+}
+.voice-board output {
+  font-size: clamp(1.35rem,3vw,2.2rem);
+  font-weight: 800;
+  background: #fff7df;
+  padding: 14px;
+  border-radius: 20px;
+}
+.voice-cards,.voice-bar {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: clamp(8px,2vw,18px);
+}
+.voice-board button {
+  color: inherit;
+  border: 4px solid transparent;
+  border-radius: 18px;
+  background: #fff9e9;
+  padding: 10px 3px;
+  box-shadow: 0 4px 0 #9b6940;
+  min-height: 56px;
+  font-weight: 800;
+  touch-action: manipulation;
+}
+.voice-cards button {font-size: clamp(1.25rem,3vw,2rem)}
+.voice-cards span {display: block; font-size: clamp(2rem,6vw,4rem)}
+.voice-cards button[aria-pressed=true] {border-color: #125841; background: #ffe6a0}
+.voice-bar button[aria-pressed=true] {background: #135957; color: white}
+.voice-bar button:disabled {color:#625e56; background: #eee2c9}
+@media (max-width:560px) {
+  .voice-cards {grid-template-columns: 1fr 1fr}
+  .voice-cards:has(> :last-child:nth-child(3)) {grid-template-columns: 1fr}
+  .voice-cards span {display:inline; margin-right:6px}
+  .voice-bar {font-size:.875rem}
+}
+.toy-controls[data-station=voz] .touch-zone { border-radius: 12px; }
+.toy-controls[data-station=voz] [data-tool=level] {
+  width: auto;
+  padding: 0 15px;
+  gap: 5px;
+  font-size: 1rem;
+  font-weight: 800;
+}
+.toy-controls[data-station=voz] [data-tool=level] span { margin-right: 6px }
+@media (max-width: 430px) {
+  .toy-controls[data-station=voz] [data-tool=level] { padding: 0 8px; gap: 3px; }
+  .toy-controls[data-station=voz] [data-tool=level] i { width: 9px; height: 9px; }
+}
+@media (max-width: 374px) {
+  .toy-controls[data-station=voz] [data-tool=level] span { display:none; }
+}
+@media (max-width: 430px) {
+  .toy-controls[data-station=voz] .wood-key { flex-shrink: 0; }
+  .toy-controls[data-station=voz] [data-tool=level] { font-size: .875rem; }
+}
+@media (min-width: 375px) and (max-width: 414px) {
+  .toy-controls[data-station=voz] [data-tool=level] i { display: none; }
+  .toy-controls[data-station=voz] [data-tool=level] span { margin: 0 2px; }
+}

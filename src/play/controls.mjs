@@ -1,3 +1,5 @@
+import { careIds } from '../outdoor/catalog.mjs';
+import { pages } from '../voice.mjs';
 const symbols = {
   back: 'M26 8H15L5 17l10 9V15h6q8 0 8 10Q34 8 26 8',
   pause: 'M9 6h4v20H9z M20 6h4v20h-4z',
@@ -49,6 +51,17 @@ export function controls(container, action) {
     layer.dataset.complete = String(s.done);
     level.innerHTML = [1, 2, 3].map((n) => '<i class="' + (n <= s.level ? 'on' : '') + '"></i>').join('');
     level.setAttribute('aria-label', 'Nível ' + s.level + ' de 3. Mudar para ' + ((s.level % 3) + 1));
+    if (s.id === 'voz') {
+      level.setAttribute('aria-label', pages[s.level - 1] + '. Abrir ' + pages[s.level % 3]);
+      level.title = pages[s.level - 1];
+      const name = document.createElement('span');
+      name.textContent = level.title;
+      level.prepend(name);
+    }
+    if (careIds.has(s.id)) {
+      level.style.display = 'none';
+      tray.querySelector('[data-tool=again]').style.marginRight = 'auto';
+    }
     const focus = document.activeElement?.dataset.key;
     const visibleFocus = focus && document.activeElement.matches(':focus-visible');
     buttons.replaceChildren();
@@ -58,13 +71,27 @@ export function controls(container, action) {
       b.dataset.key = t.key;
       b.setAttribute('aria-label', t.label);
       if (t.selected != null) b.setAttribute('aria-pressed', String(t.selected));
-      b.onclick = () => action('pick', t.key);
+      if (t.disabled) b.disabled = true;
+      if (!t.key.startsWith('point:')) {
+        let start, moved;
+        b.onpointerdown = (e) => {
+          start = [e.clientX, e.clientY];
+          moved = !e.isPrimary;
+        };
+        b.onpointermove = (e) => {
+          if (start && Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 28) moved = true;
+        };
+        b.onpointercancel = () => { moved = true; };
+        b.onclick = (e) => {
+          if (!moved || e.detail === 0) action('pick', t.key);
+        };
+      } else b.onclick = () => action('pick', t.key);
       b.style.cssText = 'left:' + t.x + 'px;top:' + t.y + 'px;width:' + t.w + 'px;height:' + t.h + 'px';
       buttons.append(b);
     }
     if (visibleFocus)
       (
-        [...buttons.children].find((b) => b.dataset.key === focus) ||
+        [...buttons.children].find((b) => b.dataset.key === focus && !b.disabled) ||
         buttons.firstChild ||
         tray.firstChild
       ).focus({ preventScroll: true });

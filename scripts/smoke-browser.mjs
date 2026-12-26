@@ -1,19 +1,23 @@
 import { prepare, out, browser, errors, external, ids } from './test-lab.mjs';
 import assert from 'node:assert/strict';
 import { createRoutine } from '../src/games/rotina.mjs';
-import { createBridge } from '../src/games/construcao.mjs';
+import { createVoice } from '../src/games/voz.mjs';
 import { createTrail } from '../src/games/trilhas.mjs';
+import { collection, shelfPage } from '../src/outdoor/shelves.mjs';
+const { garden } = collection();
+const allIds = [...ids, ...garden.map((g) => g.id)];
 const photos = process.env.SHOTS === '1';
 const logs = [];
+// Toy and plaque hit points in the entrance view at 1440 × 810.
 const targets = {
-  pares: [651, 315, 650, 408],
-  estacao: [773, 344, 792, 410],
-  rotina: [84, 309, 119, 489],
-  emocoes: [292, 357, 311, 440],
-  jardim: [486, 320, 506, 416],
-  mercado: [937, 352, 946, 415],
-  construcao: [1067, 358, 1100, 429],
-  trilhas: [1354, 361, 1332, 478],
+  pares: [579, 337, 580, 410],
+  estacao: [829, 357, 860, 411],
+  rotina: [103, 376, 117, 486],
+  emocoes: [285, 396, 298, 444],
+  jardim: [425, 352, 441, 422],
+  mercado: [992, 329, 999, 422],
+  voz: [1140, 380, 1143, 445],
+  trilhas: [1329, 433, 1323, 486],
 };
 const screens = [
   { width: 960, height: 540 },
@@ -36,10 +40,12 @@ try {
   const report = async (id) => {
     const issues = await page.evaluate(() => {
       const problems = [];
-      const spots = [...document.querySelectorAll('.touch-zone,.wood-key')].map((b) => [
-        b.dataset.key || b.dataset.tool,
-        b.getBoundingClientRect(),
-      ]);
+      const spots = [...document.querySelectorAll('.toy-controls button, .garden-ui button')]
+        .filter((b) => b.getClientRects().length)
+        .map((b) => [
+          b.dataset.key || b.dataset.tool || b.dataset.activity || b.getAttribute('aria-label') || b.textContent,
+          b.getBoundingClientRect(),
+        ]);
       for (const [i, [name, r]] of spots.entries()) {
         if (
           r.width < 47.99 ||
@@ -85,12 +91,14 @@ try {
     await page.locator('.toy-controls').waitFor({ state: 'detached' });
     assert(await canvas.evaluate((c) => c.isConnected));
   };
+  assert.equal(await page.locator('.accessible-controls [data-game]').count(), 8);
+  assert.equal(garden.length, 11);
   for (const id of (process.env.GAMES || ids.join(',')).split(',')) {
     console.log('Entrando', id);
     const [x, y, px, py] = targets[id];
     await page.setViewportSize({ width: 1440, height: 810 });
     await sync();
-    await page.mouse.click(x, y);
+    await page.touchscreen.tap(x, y);
     await ready.waitFor();
     assert.equal(await ready.getAttribute('data-station'), id);
     await back();
@@ -154,17 +162,41 @@ try {
           await tap('care:espaco');
           await tap('next');
         }
-      } else if (id === 'construcao') {
-        if (L === 3) assert.equal(await key('mode').getAttribute('aria-pressed'), 'true');
-        if (L >= 2) await tap('mode');
-        await tap('block:stone');
-        for (const [i, t] of createBridge(L).target.entries())
-          await tap(i % 2 && L !== 2 ? 'partner' : 'block:' + t);
+      } else if (id === 'voz') {
+        const { keys } = createVoice(L);
+        for (const k of keys) {
+          await tap(k);
+          assert.equal(await key(k).getAttribute('aria-pressed'), 'true');
+        }
+        const last = keys.at(-1);
+        await report(code + '-pedido');
+        assert.equal(await key(keys[0]).getAttribute('aria-pressed'), 'false');
+        await tap('repeat');
+        assert.equal(await key(last).getAttribute('aria-pressed'), 'true');
+        await shot(code + '-pedido');
+        if (L === 2) {
+          await page.setViewportSize({ width: 1024, height: 768 });
+          await sync();
+          await report(code + '-paisagem');
+          await tool('pause').tap();
+          await page.locator('#resume-game').tap();
+          assert.equal(await key(last).getAttribute('aria-pressed'), 'true');
+        }
+        await tap('mute');
+        assert.equal(await key('mute').getAttribute('aria-pressed'), 'false');
+        await tap(keys[0]);
+        assert.equal(await key(last).getAttribute('aria-pressed'), 'false');
+        assert.equal(await key(keys[0]).getAttribute('aria-pressed'), 'true');
+        await tap('mute');
+        assert.equal(await key('mute').getAttribute('aria-pressed'), 'true');
+        await tap('clear');
+        assert.equal(await key(keys[0]).getAttribute('aria-pressed'), 'false');
       } else if (id === 'trilhas') {
         await tap('point:1');
         for (const [i] of createTrail(L).points.entries()) await tap('point:' + i);
       }
-      if (id !== 'jardim') assert.equal(await ready.getAttribute('data-complete'), 'true', code);
+      const openEnded = id === 'jardim' || id === 'voz';
+      assert.equal(await ready.getAttribute('data-complete'), String(!openEnded), code);
       if (L === 1) await shot(code + '-fim');
       await tool('again').tap();
       assert.equal(await ready.getAttribute('data-complete'), 'false');
@@ -176,18 +208,97 @@ try {
     await tool('level').tap();
     await back();
   }
+  // Reduced motion must lead directly through the door to both bookcases.
+  await page.setViewportSize({ width: 1440, height: 810 });
+  await sync();
+  await page.touchscreen.tap(720, 319);
+  await page.locator('#evolui-loading').waitFor({ state: 'hidden' });
+  // At the end of loading, an animated crossing would expose a skip button.
+  assert.equal(await page.locator('.garden-skip').count(), 0);
+  const yard = page.locator('.garden-ui');
+  const rack = yard.locator('.garden-cards [data-activity]');
+  const action = (name) => yard.getByRole('button', { name, exact: true });
+  const cards = () => rack.evaluateAll((els) => els.map((el) => el.dataset.activity));
+  const cardIds = (items) => items.map((item) => item.id);
+  const checkYard = async (expected) => {
+    await yard.waitFor();
+    await page.locator('#evolui-loading').waitFor({ state: 'hidden' });
+    assert.deepEqual(await cards(), cardIds(expected));
+  };
+  const openCard = async (item, expected) => {
+    await yard.locator('[data-activity="' + item.id + '"]').tap();
+    await ready.waitFor();
+    assert.equal(await ready.getAttribute('data-station'), item.launch || item.id);
+    assert(await yard.isHidden());
+    await report(item.id);
+    if (item.id === 'bolinha') {
+      await tap('esconder');
+      await tap('rever');
+      assert(await key('esconder').isVisible());
+    }
+    await back();
+    await checkYard(expected);
+    console.log('OK jardim', item.id);
+  };
+  const titles = ['Descobertas', 'Dia a dia'];
+  for (const [n, title] of titles.entries()) {
+    if (n) {
+      await page.setViewportSize(screens[1]);
+      await sync();
+    }
+    await checkYard(garden);
+    assert.equal(await yard.locator('.garden-signs button').count(), 2);
+    await report('jardim-' + (n ? 'retrato' : 'paisagem'));
+    await shot('jardim-' + (n ? 'retrato' : 'paisagem'));
+    const items = shelfPage(garden, n);
+    // A card works directly from the overview. Magnifying is optional.
+    await openCard(items[0], garden);
+    await action('Ampliar ' + title).tap();
+    await checkYard(items);
+    await report('estante-' + (n + 1));
+    for (const item of items.slice(1)) await openCard(item, items);
+    await action('Próxima estante').tap();
+    await checkYard(shelfPage(garden, 1 - n));
+    await action('Estante anterior').tap();
+    await checkYard(items);
+    await action('Ver estantes').tap();
+    await checkYard(garden);
+  }
+  await page.setViewportSize({ width: 1440, height: 810 });
+  await sync();
+  await yard.locator('.garden-school').tap();
+  await yard.waitFor({ state: 'hidden' });
+  await page.locator('#evolui-loading').waitFor({ state: 'hidden' });
+  assert(await canvas.evaluate((c) => c.isConnected));
   await page.keyboard.press('Escape');
-  await page.locator('#direct').click();
-  assert.equal(await page.locator('.game-card').count(), 8);
+  await page.locator('#direct').tap();
+  assert.equal(await page.locator('.game-card').count(), 19);
+  assert.deepEqual(
+    await page.locator('.game-card').evaluateAll((els) => els.map((el) => el.dataset.game)),
+    allIds,
+  );
   await page.context().close();
   const alt = await prepare({ width: 390, height: 844 }, true, true);
   await alt.page.locator('#fallback-list').tap();
-  for (const id of ids) {
+  for (const id of allIds) {
     await alt.page.locator('[data-game="' + id + '"]').tap();
     await alt.page.locator('#game-board button').first().waitFor();
+    if (id === 'voz') {
+      const card = (k) => alt.page.locator('#game-board [data-key="' + k + '"]');
+      const output = alt.page.locator('#game-board output');
+      await card('agua').tap();
+      assert.equal(await output.textContent(), 'Quero água.');
+      await card('mute').tap();
+      await card('ajuda').tap();
+      assert.equal(await output.textContent(), 'Preciso de ajuda.');
+      assert(await card('repeat').isDisabled());
+      await card('clear').tap();
+      assert(await card('clear').isDisabled());
+      assert(await card('repeat').isDisabled());
+    }
     await alt.page.locator('#back').tap();
   }
-  console.log('Alternativa sem WebGL: 8/8');
+  console.log('Alternativa sem WebGL:', allIds.length, 'atividades');
   console.log('Alvos', JSON.stringify(logs));
   assert.deepEqual(logs, []);
   assert.deepEqual(errors, []);

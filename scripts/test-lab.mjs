@@ -26,7 +26,7 @@ if (process.env.CHROMIUM_PATH)
     ],
   };
 const browser = await chromium.launch(launch);
-const ids = ['jardim', 'pares', 'estacao', 'rotina', 'mercado', 'emocoes', 'construcao', 'trilhas'];
+const ids = ['jardim', 'pares', 'estacao', 'rotina', 'mercado', 'emocoes', 'voz', 'trilhas'];
 const errors = [],
   external = [];
 async function prepare(viewport, hasTouch = false, noWebGL = false) {
@@ -63,6 +63,9 @@ async function prepare(viewport, hasTouch = false, noWebGL = false) {
     }
   });
   await page.goto('http://evolui.test/');
+  // Let the real animation frames finish boot before any test takes over the clock.
+  await page.locator('#evolui-loading').waitFor({ state: 'hidden', timeout: 35000 });
+  await page.locator('#app[aria-busy="false"]').waitFor({ state: 'attached' });
   return { page, ctx };
 }
 export { prepare, out, browser, errors, external, ids };

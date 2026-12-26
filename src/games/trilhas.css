@@ -1,0 +1,56 @@
+/* Original native CSS artwork. No externally hosted assets or motion required. */
+.game-trilhas{
+  --ink:#304a40;
+  color:var(--ink);
+  display:grid;
+  gap:16px;
+  width:100%;
+  min-width:0;
+}
+.game-trilhas button{
+  font:inherit;
+  color:var(--ink);
+  font-weight:750;
+  cursor:pointer;
+  border:2px solid #50756a;
+  border-radius:18px;
+  background:#fff9e8;
+  min-height:48px;
+  box-shadow:0 3px 0 #c6bb9d;
+  padding:10px 16px;
+}
+.game-trilhas button:focus-visible{
+  outline:3px solid #175e73;
+  outline-offset:3px;
+}
+.game-trilhas .trail-message{display:flex;align-items:center;gap:12px;padding:2px 8px}
+.game-trilhas .trail-message strong{font-size:1.1rem}
+.game-trilhas .trail-message p{margin:3px 0 0;line-height:1.35}
+.game-trilhas .trail-animal{display:block;flex-shrink:0;width:78px}
+.game-trilhas .trail-scene{
+  position:relative;isolation:isolate;width:100%;aspect-ratio:1.8;min-height:300px;
+  border:2px solid #719579;border-radius:28px;overflow:hidden;background:#c5dba2;
+  box-shadow:inset 0 4px 12px #fff7,0 5px 0 #caccab;
+  touch-action:none;
+}
+.game-trilhas .trail-background{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.game-trilhas .trail-point{
+  position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);z-index:2;
+  display:grid;place-items:center;
+  width:46px;height:46px;min-width:46px;min-height:46px;border-radius:50%;padding:0;
+  border:2px solid #746640;background:#fff8db;box-shadow:0 2px 0 #72613c66;
+  font-weight:850;font-size:1.05rem;color:#3f4733;
+}
+/* Keep the 50% centering on press: the shared button:active rule otherwise moves a point away from the pointer. */
+.game-trilhas .trail-point:active:not(:disabled){transform:translate(-50%,-50%)}
+.game-trilhas .trail-point.next{border:3px solid #19566c;box-shadow:0 0 0 4px #fffbdf;background:#fffbe9;color:#19566c}
+.game-trilhas .trail-point.visited{background:#356e78;border-color:#204951;color:#fff;box-shadow:0 2px 0 #20495188}
+.game-trilhas .trail-turtle{position:absolute;width:70px;height:49px;transform:translate(-85%,-103%);z-index:1;pointer-events:none;filter:drop-shadow(0 3px 2px #58725255);transition:left .27s ease-out,top .27s ease-out}
+.game-trilhas .quiet-motion .trail-turtle,.game-trilhas.quiet-motion .trail-turtle{transition:none}
+.game-trilhas .trail-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:2px 4px}
+.game-trilhas .trail-hint{font-weight:800;margin:0}
+@media (max-width:600px){
+  .game-trilhas .trail-scene{min-height:288px;aspect-ratio:1.22}
+  .game-trilhas .trail-animal{width:58px}
+}
+@media (prefers-reduced-motion:reduce){.game-trilhas .trail-turtle{transition:none}}

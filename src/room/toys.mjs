@@ -1,4 +1,5 @@
-import { C, TAU, group, polygon, arch, canvasMap } from './craft.mjs';
+import { Shape } from 'three';
+import { C, TAU, group, polygon, canvasMap } from './craft.mjs';
 import { plaque, tile } from './art.mjs';
 
 function platform(g, k, s, w = 2.23) {
@@ -9,7 +10,7 @@ function platform(g, k, s, w = 2.23) {
   box(g, w - 0.08, 0.558, 1.22, wood(0xe2a66d), 0, 0.367, 0, 0.137);
   box(g, w, 0.145, 1.34, wood(0xf8c892), 0, 0.693, 0, 0.065);
   box(g, 1.87, 0.59, 0.122, wood(0xc28b58), 0, 0.37, 0.641, 0.06);
-  const label = print(g, 0, 0.373, 0.707, 1.855, 0.582, plaque(s));
+  const label = print(g, 0, 0.373, 0.707, w - 0.1, 0.638, plaque(s));
   label.name = 'placa-' + s.id;
   label.userData.label = true;
   return group(g, 0, 0.77, 0);
@@ -264,57 +265,60 @@ function grocer(g, k) {
     }
   }
 }
-function blocks(g, k) {
-  const { box, solid, wood, shadow } = k;
-  shadow(g, 0, 0.004, 0, 2.28, 1.1);
+function songbird(g, k) {
+  const { ball, bar, felt, shadow, solid, wood } = k;
+  const turquoise = felt(0x36afbb),
+    teal = felt(0x20798d),
+    cream = felt(C.ivory),
+    honey = felt(0xffb02b);
+  shadow(g, -0.446, 0.004, 0, 1.22, 1.06);
+  const bird = group(g, -0.45, 0, -0.043, 0.18);
+  ball(bird, 0, 0.471, 0, 0.434, 0.458, 0.375, turquoise);
+  ball(bird, 0, 0.425, 0.205, 0.336, 0.349, 0.205, cream);
+  const head = group(bird, 0, 0.97, 0.039);
+  head.rotation.z = -0.085;
+  ball(head, 0, 0, 0, 0.497, 0.428, 0.416, turquoise);
+  ball(head, -0.087, 0.428, -0.024, 0.074, 0.153, 0.063, teal).rotation.z = 0.66;
+  ball(head, 0.034, 0.422, 0, 0.072, 0.132, 0.062, turquoise).rotation.z = -0.32;
   for (const s of [-1, 1]) {
-    box(g, 0.42, 0.46, 0.43, wood(s < 0 ? C.teal : C.red), s * 0.795, 0.236, 0);
-    box(g, 0.42, 0.401, 0.417, wood(s < 0 ? C.gold : C.blue), s * 0.795, 0.67, 0);
-    box(g, 0.328, 0.365, 0.41, wood(s < 0 ? C.blue : C.gold), s * 0.841, 1.061, 0);
-    solid(
-      g,
-      polygon([
-        [-0.221, 0],
-        [0.221, 0],
-        [0, 0.302],
-      ]),
-      0.395,
-      wood(C.red),
-      s * 0.843,
-      1.254,
-      0,
-      0.016,
-    );
+    ball(bird, s * 0.182, 0.082, 0.189, 0.152, 0.082, 0.19, honey).rotation.y = s * 0.16;
+    const wing = group(bird, s * 0.397, 0.46, 0.087);
+    wing.rotation.z = s * 0.45;
+    ball(wing, 0, 0, 0, 0.145, 0.283, 0.214, teal);
+    // Small running stitches follow the outer curve of each felt wing.
+    const stitch = (t) => [s * 0.115 * Math.cos(t), 0.225 * Math.sin(t), 0.13];
+    for (let i = -2; i <= 2; i++) bar(wing, stitch(i * 0.4 - 0.1), stitch(i * 0.4 + 0.1), 0.009, C.cream);
+
+    const cheek = group(head, s * 0.188, -0.056, 0.267, s * 0.28);
+    ball(cheek, 0, 0, 0, 0.229, 0.225, 0.144, cream);
+    ball(cheek, 0, 0.043, 0.139, 0.055, 0.066, 0.038, 0x30231e);
+    ball(cheek, -0.015, 0.066, 0.172, 0.016, 0.016, 0.009, C.ivory);
+    ball(cheek, s * 0.082, -0.054, 0.126, 0.06, 0.031, 0.017, felt(C.rose));
   }
-  for (let i = 0; i < 7; i++) {
-    const points = [];
-    for (const r of [0.66, 0.397])
-      for (let j = 0; j <= 5; j++) {
-        const angle = ((i + (r === 0.66 ? j : 5 - j) / 5) * Math.PI) / 7;
-        points.push([r * Math.cos(angle), r * Math.sin(angle)]);
-      }
-    solid(
-      g,
-      polygon(points),
-      0.4,
-      wood([C.green, C.teal, C.blue, C.gold, C.blue, C.teal, C.green][i]),
-      0,
-      0.216,
-      0,
-      0.009,
-    );
-  }
-  for (const s of [-1, 1]) {
-    box(g, 0.25, 0.205, 0.395, wood(C.wood), s * 0.529, 0.119, 0, 0.02);
-    box(g, 0.272, 0.215, 0.209, wood(s > 0 ? C.gold : C.red), s * 0.26, 0.12, 0.33);
-    const stool = group(g, s * 1.101 + 0.18, -0.77, 0.955);
-    shadow(stool, 0, 0.015, 0, 0.719, 0.735);
-    for (const t of [-1, 1])
-      for (const u of [-1, 1])
-        k.bar(stool, [0.203 * t, 0.018, u * 0.177], [0.115 * t, 0.319, u * 0.111], 0.042, wood(C.oak));
-    k.cylinder(stool, 0, 0.361, 0, 0.242, 0.242, 0.081, wood(C.birch));
-    k.ball(stool, 0, 0.421, 0, 0.254, 0.075, 0.254, k.felt(s < 0 ? C.blue : C.rose));
-  }
+  ball(head, 0, -0.131, 0.417, 0.087, 0.058, 0.093, felt(0xe27927));
+  ball(head, 0, -0.068, 0.434, 0.12, 0.069, 0.129, honey);
+
+  // A single carved outline keeps the speech bubble and its tail seamless.
+  const sign = group(g, 0.547, 1.128, -0.08, 0.13);
+  shadow(g, 0.558, 0.003, 0.137, 0.99, 0.798);
+  k.cylinder(sign, 0.046, -0.705, 0, 0.053, 0.069, 0.846, wood(C.oak));
+  const bubble = new Shape();
+  bubble.moveTo(-0.218, -0.304);
+  bubble.quadraticCurveTo(-0.241, -0.391, -0.362, -0.458);
+  bubble.quadraticCurveTo(-0.183, -0.464, -0.056, -0.304);
+  bubble.lineTo(0.205, -0.304);
+  bubble.quadraticCurveTo(0.449, -0.304, 0.449, -0.06);
+  bubble.lineTo(0.449, 0.06);
+  bubble.quadraticCurveTo(0.449, 0.304, 0.205, 0.304);
+  bubble.lineTo(-0.205, 0.304);
+  bubble.quadraticCurveTo(-0.449, 0.304, -0.449, 0.06);
+  bubble.lineTo(-0.449, -0.06);
+  bubble.quadraticCurveTo(-0.449, -0.304, -0.218, -0.304);
+  solid(sign, bubble, 0.114, wood(C.oak), 0, 0, 0, 0.042);
+  solid(sign, bubble, 0.03, C.ivory, 0, 0, 0.096, 0.013);
+  for (const i of [-1, 0, 1]) ball(sign, i * 0.226, 0, 0.132, 0.079, 0.079, 0.039, C.teal);
+  card(g, k, 'water', 0.313, 0.213, 0.305, 0.421).rotation.y = 0.09;
+  card(g, k, 'mercado', 0.783, 0.213, 0.304, 0.421).rotation.y = -0.11;
 }
 function routine(g, k) {
   const { wood, box, solid, ball, cylinder, bar, ring } = k;
@@ -466,22 +470,76 @@ function turtle(g, k) {
     cylinder(p, -0.683, 0, 0, 0.002, 0.019, 0.052, C.ink).rotation.z = Math.PI / 2;
   }
 }
-const makers = {
+function blocks(g, k) {
+  const { box, solid, wood, shadow } = k;
+  shadow(g, 0, 0.004, 0, 2.28, 1.1);
+  for (const s of [-1, 1]) {
+    box(g, 0.42, 0.46, 0.43, wood(s < 0 ? C.teal : C.red), s * 0.795, 0.236, 0);
+    box(g, 0.42, 0.401, 0.417, wood(s < 0 ? C.gold : C.blue), s * 0.795, 0.67, 0);
+    box(g, 0.328, 0.365, 0.41, wood(s < 0 ? C.blue : C.gold), s * 0.841, 1.061, 0);
+    solid(
+      g,
+      polygon([
+        [-0.221, 0],
+        [0.221, 0],
+        [0, 0.302],
+      ]),
+      0.395,
+      wood(C.red),
+      s * 0.843,
+      1.254,
+      0,
+      0.016,
+    );
+  }
+  for (let i = 0; i < 7; i++) {
+    const points = [];
+    for (const r of [0.66, 0.397])
+      for (let j = 0; j <= 5; j++) {
+        const angle = ((i + (r === 0.66 ? j : 5 - j) / 5) * Math.PI) / 7;
+        points.push([r * Math.cos(angle), r * Math.sin(angle)]);
+      }
+    solid(
+      g,
+      polygon(points),
+      0.4,
+      wood([C.green, C.teal, C.blue, C.gold, C.blue, C.teal, C.green][i]),
+      0,
+      0.216,
+      0,
+      0.009,
+    );
+  }
+  for (const s of [-1, 1]) {
+    box(g, 0.25, 0.205, 0.395, wood(C.wood), s * 0.529, 0.119, 0, 0.02);
+    box(g, 0.272, 0.215, 0.209, wood(s > 0 ? C.gold : C.red), s * 0.26, 0.12, 0.33);
+    const stool = group(g, s * 1.101 + 0.18, -0.77, 0.955);
+    shadow(stool, 0, 0.015, 0, 0.719, 0.735);
+    for (const t of [-1, 1])
+      for (const u of [-1, 1])
+        k.bar(stool, [0.203 * t, 0.018, u * 0.177], [0.115 * t, 0.319, u * 0.111], 0.042, wood(C.oak));
+    k.cylinder(stool, 0, 0.361, 0, 0.242, 0.242, 0.081, wood(C.birch));
+    k.ball(stool, 0, 0.421, 0, 0.254, 0.075, 0.254, k.felt(s < 0 ? C.blue : C.rose));
+  }
+}
+export const makers = {
+  construcao: blocks,
   rotina: routine,
   emocoes: stories,
   jardim: garden,
   pares: fox,
   estacao: train,
   mercado: grocer,
-  construcao: blocks,
+  voz: songbird,
   trilhas: turtle,
 };
-export function makeToy(root, k, s) {
+export function makeToy(root, k, s, extraFigure) {
   const g = group(root);
   g.name = s.id;
   g.userData.gameId = s.id;
   const top = platform(g, k, s, s.id === 'estacao' ? 2.55 : 2.23);
   top.name = 'brinquedo-' + s.id;
-  makers[s.id](top, k);
+  if (Object.hasOwn(makers,s.id)) makers[s.id](top, k);
+  else extraFigure(top, k, s);
   return g;
 }

@@ -1,9 +1,10 @@
+import { gardenDoor } from './door.mjs';
 import * as T from 'three';
 import { C, TAU, group, arch, canvasMap, random } from './craft.mjs';
 import { parquet, canopy, rug } from './art.mjs';
 import { CLOCKWISE, DEG, ROOM_RADIUS } from './layout.mjs';
 
-export function classroom(root, k) {
+export function classroom(root, k, positions = CLOCKWISE) {
   const { mesh, box, wood, ball, cylinder, ring, curve, shadow, bar, mat, felt } = k;
   const floor = mesh(
     root,
@@ -17,7 +18,7 @@ export function classroom(root, k) {
   const carpet = mesh(
     root,
     new T.CircleGeometry(4.14, 120),
-    new T.MeshStandardMaterial({ map: rug(CLOCKWISE), roughness: 1 }),
+    new T.MeshStandardMaterial({ map: rug(positions), roughness: 1 }),
     0,
     0.065,
     0,
@@ -44,11 +45,21 @@ export function classroom(root, k) {
   for (let i = 0; i < N; i++) {
     const a = (i * TAU) / N,
       l = group(wall, Math.sin(a) * distance, 0, -Math.cos(a) * distance, -a);
-    box(l, span + 0.06, 4.44, 0.12, 0xffe7c7, 0, 2.22, 0, 0);
-    box(l, span + 0.02, 0.59, 0.13, birch, 0, 0.305, 0.083, 0.02);
-    for (const y of [0.085, 0.64, 4.16]) box(l, span + 0.075, 0.095, 0.19, light, 0, y, 0.148, 0.019);
+    if (i !== 0) box(l, span + 0.06, 4.44, 0.12, 0xffe7c7, 0, 2.22, 0, 0);
+    const runs = i === 0 ? [-1, 1] : [0];
+    for (const side of runs) {
+      const w = side ? (span - 2.38) / 2 : span;
+      const x = side * (span - w) / 2;
+      box(l, w + 0.02, 0.59, 0.13, birch, x, 0.305, 0.083, 0.02);
+      for (const y of [0.085, 0.64]) box(l, w + 0.075, 0.095, 0.19, light, x, y, 0.148, 0.019);
+    }
+    box(l, span + 0.075, 0.095, 0.19, light, 0, 4.16, 0.148, 0.019);
     box(l, 0.188, 4.17, 0.17, birch, -span / 2, 2.085, 0.16, 0.032);
     box(l, 0.225, 0.24, 0.225, light, -span / 2, 4.075, 0.15, 0.038);
+    if (i === 0) {
+      gardenDoor(l, k, panes[2], span);
+      continue;
+    }
     if (i === N / 2) {
       k.solid(l, arch(1.92, 3.58), 0.08, birch, 0, 0, 0.128, 0.05);
       k.solid(l, arch(1.71, 3.46), 0.07, wood(0x7eac9f), 0, 0, 0.25);
@@ -114,14 +125,15 @@ export function classroom(root, k) {
   wall.traverse((o) => {
     o.castShadow = false;
   });
-  const restAngle = -54.5 * DEG;
+  const restAngle = -123 * DEG;
   const seat = group(
     root,
-    6.19 * Math.sin(restAngle),
+    5.89 * Math.sin(restAngle),
     0,
-    -6.19 * Math.cos(restAngle),
+    -5.89 * Math.cos(restAngle),
     -restAngle - 0.15,
   );
+  seat.scale.setScalar(0.84);
   seat.userData.action = 'rest';
   shadow(seat, 0, 0.01, 0, 2.19, 1.86, 0.92);
   for (const x of [-0.49, 0.49])
@@ -146,7 +158,7 @@ export function classroom(root, k) {
     q.rotation.x = -0.2;
   }
   // A small plant behind the chair. It is decoration, outside its hit area.
-  const plant = group(root, 6.69 * Math.sin(-47 * DEG), 0, -6.69 * Math.cos(-47 * DEG), 0.82);
+  const plant = group(root, 6.57 * Math.sin(-131 * DEG), 0, -6.57 * Math.cos(-131 * DEG), 2.29);
   shadow(plant, 0, 0.01, 0, 0.86, 0.78, 0.8);
   cylinder(plant, 0, 0.27, 0, 0.29, 0.206, 0.53, wood(0xc17656));
   cylinder(plant, 0, 0.52, 0, 0.317, 0.31, 0.092, wood(0xe59972));

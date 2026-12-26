@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {STATIONS,stepPose,START_POSE,WALK_RADIUS,moveToFloor,dragPose} from '../src/school-scene.mjs';
 test('eight distinct stations ring the circular classroom',()=>{
- assert.deepEqual(STATIONS.map(s=>s.id),['jardim','pares','estacao','rotina','mercado','emocoes','construcao','trilhas']);
+ assert.deepEqual(STATIONS.map(s=>s.id),['jardim','pares','estacao','rotina','mercado','emocoes','voz','trilhas']);
  assert.equal(new Set(STATIONS.map(s=>s.id)).size,8);
  const radii=STATIONS.map(s=>Math.hypot(s.x,s.z));
  assert.ok(radii.every(r=>Math.abs(r-radii[0])<1e-8));

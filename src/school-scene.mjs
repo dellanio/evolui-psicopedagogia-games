@@ -1,9 +1,14 @@
+import { passage } from './room/passage.mjs';
+import { beginLoading } from './loading.mjs';
+import { visitLink, collection } from './outdoor/shelves.mjs';
+import { extraFigure } from './outdoor/rack.mjs';
+import { workshop } from './play/wood.mjs';
 import { openStage } from './play/stage.mjs';
 import * as T from 'three';
-import { makeKit, group, disposeTree, C, canvasMap } from './room/craft.mjs';
+import { group, disposeTree, C, canvasMap } from './room/craft.mjs';
 import {
   STATIONS,
-  CLOCKWISE,
+  stationScale,
   START_POSE,
   ROOM_RADIUS,
   stepPose,
@@ -81,6 +86,8 @@ function rugButtons(root, k) {
 export function mountSchool(
   container,
   {
+    shelves = collection(),
+    onZone = () => {},
     onSelect = () => {},
     onLevel = () => {},
     onReturn = () => {},
@@ -117,12 +124,16 @@ export function mountSchool(
   const fill = new T.DirectionalLight(0xcbeafa, 0.91);
   fill.position.set(5, 4, -4);
   scene.add(fill);
-  const k = makeKit(),
-    seat = classroom(scene, k);
-  const stations = STATIONS.map((s) => {
-    const o = makeToy(scene, k, s);
+  const positions = STATIONS.map((s,i) => ({...s,...shelves.room[i]}));
+  const clockwise = positions.slice().sort((a,b) => a.degrees-b.degrees);
+  const k = workshop(), seat = classroom(scene, k, clockwise);
+  let grove, outdoors = false;
+  const stations = positions.map((s) => {
+    const o = makeToy(scene, k, {...s,id:s.launch || s.id}, extraFigure);
+    o.userData.gameId = s.id;
     o.position.set(s.x, 0, s.z);
-    o.rotation.y = s.yaw * 0.73;
+    o.rotation.y = s.yaw * 0.52;
+    o.scale.setScalar(stationScale(s));
     // One conservative hit volume fills the gaps between small parts.
     // It sits inside the silhouette, away from the floor and the next station.
     const heights = {
@@ -132,10 +143,10 @@ export function mountSchool(
       mercado: 1.19,
       emocoes: 1.85,
       rotina: 1.54,
-      construcao: 0.96,
+      voz: 1.3,
       trilhas: 0.65,
     };
-    const height = heights[s.id];
+    const height = heights[s.launch || s.id] || 1.49;
     const proxy = k.box(o, s.id === 'pares' ? 1.37 : 1.91, height, 0.76, C.cream, 0, 0.74 + height / 2, 0, 0);
     proxy.visible = false;
     return o;
@@ -147,7 +158,8 @@ export function mountSchool(
       part.castShadow = false;
     });
   }
-  const targets = [...stations, seat, ...buttons];
+  const door = scene.getObjectByName('porta-do-jardim');
+  const targets = [...stations, seat, ...buttons, door];
   const canvas = renderer.domElement;
   canvas.tabIndex = 0;
   canvas.setAttribute('role', 'img');
@@ -173,7 +185,80 @@ export function mountSchool(
     frozen = false,
     drag = null,
     lastTime = 0;
+  const roomLabel = canvas.getAttribute('aria-label');
+  const roomNav = container.parentElement.querySelector('.accessible-controls');
+  let crossing, preparing = false;
+  async function garden(page) {
+    if (stage || frozen || disposed || outdoors || preparing || crossing) return;
+    preparing = true;
+    cancelAnimationFrame(raf);
+    raf = 0;
+    drag = null;
+    target = { ...pose };
+    roomNav.inert = true;
+    canvas.style.cursor = 'default';
+    const loading = beginLoading('Preparando o jardim…', { immediate: !grove });
+    function arrive() {
+      crossing = null;
+      outdoors = true;
+      pad.visible = true;
+      canvas.setAttribute('aria-label','Jardim da Ciranda. Toque nas figuras para brincar ou na escola para voltar.');
+      grove.show();
+      onZone(true);
+      canvas.focus({ preventScroll:true });
+    }
+    try {
+      if (!grove) {
+        await loading.painted();
+        const { yard } = await import('./outdoor/yard.mjs');
+        if (disposed || frozen) return;
+        grove = yard({renderer,container,garden:shelves.garden,enter,leave:indoor,pause:()=>onPause('pause')});
+        loading.set('Arrumando as estantes…');
+        await loading.painted();
+        if (disposed || frozen) return;
+      }
+      grove.prepare(page);
+      // Restoring a saved arrangement should not replay the trip.
+      if (page !== undefined || !motion || !animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        arrive();
+      } else {
+        pad.visible = false;
+        await loading.done();
+        if (disposed || frozen) return;
+        crossing = passage({ renderer, scene, camera, door, grove, container, finish:arrive });
+      }
+    } catch (error) {
+      console.warn('Não foi possível abrir o jardim.', error);
+      grove?.dispose();
+      grove = null;
+      outdoors = false;
+      pad.visible = true;
+      draw();
+      onPause('garden-error');
+    } finally {
+      await loading.done();
+      preparing = false;
+      if (!outdoors && !crossing) {
+        roomNav.inert = false;
+        pad.visible = true;
+        canvas.style.cursor = 'grab';
+      }
+    }
+  }
+  function indoor() {
+    if (!outdoors || stage) return;
+    outdoors=false;
+    grove.hide();
+    roomNav.inert=false;
+    canvas.setAttribute('aria-label',roomLabel);
+    canvas.style.cursor = 'grab';
+    renderer.shadowMap.needsUpdate = true;
+    draw();
+    onZone(false);
+    canvas.focus({preventScroll:true});
+  }
   function draw() {
+    if (outdoors) return grove.draw();
     camera.position.set(pose.x, 1.77, pose.z);
     camera.rotation.set(pose.pitch, pose.yaw, 0, 'YXZ');
     const atDoor = Object.keys(START_POSE).every((key) => Math.abs(pose[key] - START_POSE[key]) < 0.003);
@@ -204,13 +289,18 @@ export function mountSchool(
     width = w;
     height = h;
     camera.aspect = w / h;
+    if (crossing) {
+      renderer.setSize(w, h, false);
+      return;
+    }
     if (stage) {
       renderer.setSize(w, h, false);
+      if (outdoors) grove.draw();
       stage.resize();
       return;
     }
     if (framed && index >= 0) {
-      target = focusPose(pose, CLOCKWISE[index], camera.aspect);
+      target = focusPose(pose, clockwise[index], camera.aspect);
       pose = { ...target };
     }
     camera.fov = roomFov(camera.aspect);
@@ -248,13 +338,14 @@ export function mountSchool(
     }
   }
   function move(dir) {
-    if (!stage && !frozen) {
+    if (!stage && !frozen && !outdoors && !crossing && !preparing) {
       framed = false;
       index = -1;
       change(stepPose(target, dir));
     }
   }
   function reset() {
+    if (outdoors) indoor();
     framed = false;
     index = -1;
 
@@ -271,9 +362,9 @@ export function mountSchool(
   }
   function browse(delta) {
     if (index < 0) index = delta === 1 ? 3 : 4;
-    index = (index + delta + CLOCKWISE.length) % CLOCKWISE.length;
+    index = (index + delta + clockwise.length) % clockwise.length;
     framed = true;
-    change(focusPose(pose, CLOCKWISE[index], camera.aspect));
+    change(focusPose(pose, clockwise[index], camera.aspect));
   }
   function pick(e) {
     const rect = canvas.getBoundingClientRect();
@@ -290,7 +381,7 @@ export function mountSchool(
       : 'pause';
   }
   function down(e) {
-    if (stage || frozen || drag || !e.isPrimary || e.button !== 0) return;
+    if (outdoors || crossing || preparing || stage || frozen || drag || !e.isPrimary || e.button !== 0) return;
     drag = {
       id: e.pointerId,
       idAtDown: pick(e),
@@ -303,7 +394,7 @@ export function mountSchool(
     canvas.style.cursor = 'grabbing';
   }
   function pointerMove(e) {
-    if (stage || frozen) return;
+    if (outdoors || crossing || preparing || stage || frozen) return;
     if (drag && e.pointerId === drag.id) {
       const dx = e.clientX - drag.x,
         dy = e.clientY - drag.y;
@@ -324,6 +415,7 @@ export function mountSchool(
     canvas.releasePointerCapture?.(e.pointerId);
     canvas.style.cursor = 'grab';
     if (!action || frozen) return;
+    if (action === 'outdoors') return garden();
     if (action === 'floor') {
       framed = false;
       index = -1;
@@ -335,8 +427,21 @@ export function mountSchool(
     enter(action);
   }
   function enter(id) {
-    const info = STATIONS.find((t) => t.id === id);
-    if (!info || stage || frozen) return;
+    const info = (outdoors ? shelves.garden : positions).find(t => t.id === id);
+    if (!info || stage || frozen || disposed || crossing || preparing) return;
+    if (info.url) return visitLink(info);
+    const load = beginLoading('Preparando ' + info.title + '…');
+    try {
+      playAt(info,id);
+    } finally {
+      // The first frame is requested by openStage. Fast boards never flash
+      // a loading screen and slow devices get feedback until that first paint.
+      requestAnimationFrame(() => load.done());
+    }
+  }
+  function playAt(info,id) {
+    const active = outdoors ? grove.open(info) : { camera, station: stations[positions.indexOf(info)] };
+    active.station.userData.gameId = info.launch || info.id;
     cancelAnimationFrame(raf);
     raf = 0;
     target = { ...pose };
@@ -344,21 +449,29 @@ export function mountSchool(
     pad.visible = false;
     const oldAspect = camera.aspect;
     stage = openStage({
-      camera,
+      ...active,
+      outdoors,
       renderer,
       container,
-      station: stations[STATIONS.indexOf(info)],
-      settings: getSettings(),
+      settings: {...getSettings(), level: info.level || getSettings().level},
       pose: { ...pose },
       homeFov: roomFov,
       title: info.title,
-      changed: onLevel,
+      changed: n => onLevel(n, id),
       pause: () => onPause('playing'),
       back(focus) {
         stage = null;
         pad.visible = true;
+        active.station.userData.gameId = id;
+        if (outdoors) {
+          roomNav.inert = true;
+          grove.finish();
+          onZone(true);
+          (focus?.isConnected && !focus.closest('[inert]') ? focus : canvas).focus({preventScroll:true});
+          return;
+        }
         if (oldAspect !== camera.aspect && framed && index >= 0)
-          pose = focusPose(pose, CLOCKWISE[index], camera.aspect);
+          pose = focusPose(pose, clockwise[index], camera.aspect);
         target = { ...pose };
         draw();
         onReturn();
@@ -377,7 +490,7 @@ export function mountSchool(
   }
   function keys(e) {
     if (
-      stage ||
+      stage || outdoors || crossing || preparing ||
       frozen ||
       e.altKey ||
       e.ctrlKey ||
@@ -409,6 +522,7 @@ export function mountSchool(
   observer.observe(container);
   resize();
   function hold() {
+    crossing?.complete();
     stage?.hold();
     frozen = true;
     drag = null;
@@ -425,8 +539,11 @@ export function mountSchool(
     frozen = false;
     stage?.resume(settings);
     resize();
+    if (!stage && !outdoors && !crossing) draw();
   }
   function destroy() {
+    crossing?.cancel();
+    crossing = null;
     hold();
     stage?.destroy();
     stage = null;
@@ -434,12 +551,16 @@ export function mountSchool(
     observer.disconnect();
     window.removeEventListener('keydown', keys);
     for (const [name, fn] of Object.entries(events)) canvas.removeEventListener(name, fn);
+    grove?.dispose();
     disposeTree(scene);
     renderer.dispose();
     canvas.remove();
   }
   return {
     enter,
+    garden,
+    outdoors: () => outdoors,
+    page: () => grove?.page || 0,
     exit: () => stage?.exit(),
     playing: () => !!stage,
     move,

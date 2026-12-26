@@ -82,13 +82,23 @@ for (const { id } of games)
           move('next');
         }
       }
-      if (id === 'construcao') {
-        assert(move('block:stone').miss);
-        for (const item of s.target) move(s.turn ? 'partner' : 'block:' + item);
-        assert(s.done);
-        s = start(id, level);
-        move('mode');
-        for (const item of s.target) move('block:' + item);
+      if (id === 'voz') {
+        for (const key of [...s.keys, s.keys[0]]) {
+          const response = move(key);
+          assert.equal(response.miss, false);
+          assert.equal(s.selected, key);
+          assert.ok(s.phrase);
+          assert.equal(response.utterance, s.phrase);
+          assert.equal(s.done, false);
+        }
+        assert.equal(move('repeat').utterance, s.phrase);
+        move('mute');
+        assert.equal(move(s.keys[1]).utterance, '');
+        assert.equal(s.selected, s.keys[1]);
+        move('clear');
+        assert.equal(s.selected, '');
+        assert.equal(s.done, false);
+        return;
       }
       if (id === 'trilhas') {
         assert(move('point:1').miss);
