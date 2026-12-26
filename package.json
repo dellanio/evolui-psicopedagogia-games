@@ -1,0 +1,26 @@
+{
+  "name": "evolui-psicopedagogia-games",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node scripts/smoke-browser.mjs",
+    "test:scene": "node scripts/scene-check.mjs",
+    "test:portable": "node scripts/smoke-portable.mjs",
+    "portable": "node scripts/portable.mjs",
+    "render": "node scripts/render-room.mjs",
+    "models": "node scripts/export-toys.mjs",
+    "test:cycles": "node scripts/cycles.mjs"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1",
+    "vite": "8.4.6"
+  }
+}

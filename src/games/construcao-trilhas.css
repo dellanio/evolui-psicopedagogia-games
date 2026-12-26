@@ -1,0 +1,128 @@
+/* Original native CSS artwork. No externally hosted assets or motion required. */
+.game-construcao,.game-trilhas{
+  --ink:#304a40;
+  --wood:#a96837;
+  --stone:#42798d;
+  --arch:#775c99;
+  color:var(--ink);
+  display:grid;
+  gap:16px;
+  width:100%;
+  min-width:0;
+}
+.game-construcao button,.game-trilhas button{
+  font:inherit;
+  color:var(--ink);
+  font-weight:750;
+  cursor:pointer;
+  border:2px solid #50756a;
+  border-radius:18px;
+  background:#fff9e8;
+  min-height:48px;
+  box-shadow:0 3px 0 #c6bb9d;
+  padding:10px 16px;
+}
+.game-construcao button:focus-visible,.game-trilhas button:focus-visible{
+  outline:3px solid #175e73;
+  outline-offset:3px;
+}
+.game-construcao button:disabled{opacity:.7;cursor:default}
+.game-construcao .bridge-controls{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+  gap:10px 20px;padding:2px 0;
+}
+.game-construcao .bridge-mode-label{font-weight:750;font-size:.96rem}
+.game-construcao .bridge-modes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.game-construcao .bridge-modes button[aria-pressed="true"]{
+  color:#fff;background:#356d63;border-color:#254d47;box-shadow:0 3px 0 #234e46
+}
+.game-construcao .bridge-scene{
+  position:relative;isolation:isolate;overflow:hidden;background:#d4e8e2;
+  border:2px solid #7b9a85;border-radius:28px;
+  box-shadow:inset 0 3px 12px #fff7,0 5px 0 #d6d0ab;
+  min-height:286px;padding:20px 16px 16px;display:flex;flex-direction:column;gap:14px;
+}
+.game-construcao .bridge-landscape{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.game-construcao .bridge-sun{position:absolute;left:11%;top:5%;width:52px;height:52px;border-radius:50%;background:#f9e6a1;box-shadow:0 0 22px #fff4bd}
+.game-construcao .bridge-hill{position:absolute;border-radius:50%;height:48%;width:86%;background:#b6cd89;top:30%;transform:rotate(8deg)}
+.game-construcao .bridge-hill.h1{left:-32%;box-shadow:inset 0 4px 2px #d5deab}
+.game-construcao .bridge-hill.h2{right:-35%;top:25%;background:#a4c37d;transform:rotate(-8deg)}
+.game-construcao .bridge-river{position:absolute;bottom:-15%;left:29%;width:42%;height:80%;background:linear-gradient(165deg,#b9e1e6,#83b9c4 72%,#b6d9de);transform:rotate(-5deg);border-radius:22% 35% 12% 25%;box-shadow:inset 0 2px 8px #fff9}
+.game-construcao .bridge-river::after{content:"";position:absolute;height:18%;left:24%;right:20%;top:74%;border-top:2px solid #e7f5f4;border-bottom:2px solid #c3e6e7;border-radius:50%;transform:rotate(-8deg)}
+.game-construcao .bridge-bank{position:absolute;bottom:-18%;width:43%;height:55%;background:#a8c183;border:10px solid #d1bb82;border-radius:50%;box-shadow:inset 0 6px 0 #bcd19a}
+.game-construcao .bank-left{left:-10%}.game-construcao .bank-right{right:-10%}
+.game-construcao .bridge-turns{display:grid;grid-template-columns:minmax(90px,1fr) minmax(88px,1.5fr) minmax(90px,1fr);align-items:center;justify-items:center;gap:8px}
+.game-construcao .bridge-character{
+  width:min(100%,128px);padding:4px 6px 10px;text-align:center;border:2px solid transparent;border-radius:24px;
+  display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff9e6d9;min-height:116px;
+}
+.game-construcao .bridge-character.active{border:3px solid #305c59;box-shadow:0 0 0 3px #fffbe9}
+.game-construcao .bridge-character svg{width:70px;height:70px;filter:drop-shadow(0 3px 2px #5b4a3a33)}
+.game-construcao .bridge-character strong{line-height:1.15;font-size:.94rem}
+.game-construcao .bridge-character span{font-size:.78rem;font-weight:650}
+.game-construcao .bridge-turn-note{font-weight:850;text-align:center;background:#fff7df;border:2px solid #d5ba85;padding:10px 12px;border-radius:20px;max-width:190px;line-height:1.25}
+.game-construcao .bridge-deck{
+  display:grid;grid-template-columns:repeat(var(--slots),minmax(0,1fr));gap:6px;
+  padding:9px;align-items:stretch;border-radius:14px;background:#bb9464;border:3px solid #805d3c;
+  box-shadow:0 9px 0 #7b624a,0 14px 15px #32555233;
+}
+.game-construcao .bridge-slot{
+  min-width:0;min-height:63px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  border-radius:10px;background:#f5e7c2;border:2px dashed #716549;padding:4px;color:#51452e;
+}
+.game-construcao .bridge-slot.current{border:3px solid #236371;box-shadow:0 0 0 2px #fffbe9}
+.game-construcao .bridge-slot.filled{background:#e6efc8;border:2px solid #516a50}
+.game-construcao .piece-shape{
+  display:grid;place-items:center;min-width:34px;width:75%;max-width:88px;height:32px;
+  border:2px solid #624728;border-radius:8px;background:#f1bd79;box-shadow:inset 0 4px 0 #fff4,0 3px 0 #62472844;
+  font-size:1.1rem;line-height:1;font-weight:900;color:#45341f;flex-shrink:0;
+}
+.game-construcao .piece-shape.stone{background:#83b8c5;border-color:#3a6d7a;color:#234b56;border-radius:50%}
+.game-construcao .piece-shape.arch{background:#bca6d6;border-color:#624a80;color:#453363;border-radius:20px 20px 6px 6px}
+.game-construcao .bridge-slot:not(.filled) .piece-shape{background:transparent;border-style:dashed;box-shadow:none;opacity:.85}
+.game-construcao .slot-caption{font-size:clamp(.67rem,1.4vw,.82rem);font-weight:750;max-width:100%;overflow-wrap:anywhere;line-height:1.15;text-align:center}
+.game-construcao .bridge-instruction{
+  margin:7px auto 0;background:#fff9e8e8;padding:10px 15px;border-radius:13px;font-weight:750;text-align:center;line-height:1.35;
+}
+.game-construcao .bridge-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:4px}
+.game-construcao .bridge-piece{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:110px;min-height:84px}
+.game-construcao .bridge-companion{color:white;background:#39786b;border-color:#284f48;box-shadow:0 4px 0 #284f48}
+.game-trilhas .trail-message{display:flex;align-items:center;gap:12px;padding:2px 8px}
+.game-trilhas .trail-message strong{font-size:1.1rem}
+.game-trilhas .trail-message p{margin:3px 0 0;line-height:1.35}
+.game-trilhas .trail-animal{display:block;flex-shrink:0;width:78px}
+.game-trilhas .trail-scene{
+  position:relative;isolation:isolate;width:100%;aspect-ratio:1.8;min-height:300px;
+  border:2px solid #719579;border-radius:28px;overflow:hidden;background:#c5dba2;
+  box-shadow:inset 0 4px 12px #fff7,0 5px 0 #caccab;
+  touch-action:none;
+}
+.game-trilhas .trail-background{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.game-trilhas .trail-point{
+  position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);z-index:2;
+  display:grid;place-items:center;
+  width:46px;height:46px;min-width:46px;min-height:46px;border-radius:50%;padding:0;
+  border:2px solid #746640;background:#fff8db;box-shadow:0 2px 0 #72613c66;
+  font-weight:850;font-size:1.05rem;color:#3f4733;
+}
+/* Keep the 50% centering on press: the shared button:active rule otherwise moves a point away from the pointer. */
+.game-trilhas .trail-point:active:not(:disabled){transform:translate(-50%,-50%)}
+.game-trilhas .trail-point.next{border:3px solid #19566c;box-shadow:0 0 0 4px #fffbdf;background:#fffbe9;color:#19566c}
+.game-trilhas .trail-point.visited{background:#356e78;border-color:#204951;color:#fff;box-shadow:0 2px 0 #20495188}
+.game-trilhas .trail-turtle{position:absolute;width:70px;height:49px;transform:translate(-85%,-103%);z-index:1;pointer-events:none;filter:drop-shadow(0 3px 2px #58725255);transition:left .27s ease-out,top .27s ease-out}
+.game-trilhas .quiet-motion .trail-turtle,.game-trilhas.quiet-motion .trail-turtle{transition:none}
+.game-trilhas .trail-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:2px 4px}
+.game-trilhas .trail-hint{font-weight:800;margin:0}
+@media (max-width:600px){
+  .game-construcao .bridge-scene{padding:14px 10px 12px}
+  .game-construcao .bridge-deck{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:6px}
+  .game-construcao .bridge-slot{min-height:61px}
+  .game-construcao .bridge-actions{gap:8px}
+  .game-construcao .bridge-piece{min-width:90px;padding:7px 12px}
+  .game-construcao .bridge-turn-note{font-size:.85rem;padding:8px}
+  .game-construcao .bridge-character{min-height:100px}
+  .game-construcao .bridge-character svg{width:56px;height:56px}
+  .game-trilhas .trail-scene{min-height:288px;aspect-ratio:1.22}
+  .game-trilhas .trail-animal{width:58px}
+}
+@media (prefers-reduced-motion:reduce){.game-trilhas .trail-turtle{transition:none}}

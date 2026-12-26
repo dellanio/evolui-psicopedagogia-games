@@ -1,0 +1,157 @@
+:is(.game-mercado,.game-emocoes).ev-clay-game {
+  --ev-ink:#354c45;
+  --ev-cream:#fff9ed;
+  --ev-border:#b8ad92;
+  --ev-accent:#678b76;
+  color:var(--ev-ink);
+  width:100%;
+  max-width:860px;
+  margin:auto;
+  display:flex;
+  flex-direction:column;
+  gap:clamp(10px,2vw,20px);
+  font-size:clamp(1rem,2vw,1.2rem);
+}
+:is(.game-mercado,.game-emocoes) .ev-scene {
+  border:2px solid #b8ad92;
+  border-radius:26px;
+  overflow:hidden;
+  position:relative;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:clamp(155px,27vw,245px);
+  box-shadow:inset 0 2px 1px #fff9;
+}
+.game-mercado .ev-market-scene {
+  min-height:clamp(160px,25vw,235px);
+  background:radial-gradient(ellipse at 40% 0%,#e4e6c5 0%,transparent 57%),linear-gradient(#bbd6ba 0 64%,#dfc6a0 64% 100%);
+}
+.game-mercado .ev-vendor {
+  align-self:flex-end;
+  max-width:min(64%,400px);
+  width:100%;
+  height:100%;
+  filter:drop-shadow(0 8px 4px #65593a24);
+}
+.game-mercado .ev-speech {
+  color:var(--ev-ink);
+  background:#fff9ed;
+  position:absolute;
+  top:12px;
+  right:12px;
+  border:2px solid #b7b29b;
+  border-radius:16px;
+  padding:10px 15px;
+  box-shadow:0 3px 0 #a8b0a640;
+  width:min(36%,230px);
+  font-weight:650;
+  text-wrap:pretty;
+  font-size:clamp(.95rem,2.3vw,1.18rem);
+}
+.game-emocoes .ev-emotion-scene{
+  background:#e8e2ce;
+  display:grid;
+  grid-template-columns: minmax(0,1.25fr) minmax(0,1fr);
+  align-items:center;
+}
+.game-emocoes .ev-story-art {display:block;width:100%;max-height:235px;align-self:stretch}
+.game-emocoes .ev-story-caption {
+  align-self:stretch;
+  background:#f7f0dd;
+  border-left:1px solid #c6bba4;
+  padding:clamp(10px,2vw,22px);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:3px;
+}
+.game-emocoes .ev-story-caption strong{font-size:clamp(1.08rem,2.7vw,1.38rem);line-height:1.25}
+.game-emocoes .ev-story-caption p {margin:.1em 0;font-size:clamp(.9rem,2vw,1.08rem);line-height:1.4}
+.game-emocoes .ev-story-step{font-size:.9rem;font-weight:700;color:#556d60}
+:is(.game-mercado,.game-emocoes) .ev-prompt {
+  text-align:center;
+  font-size:clamp(1.05rem,2.6vw,1.35rem);
+  font-weight:650;
+  margin:0;
+  line-height:1.4;
+}
+:is(.game-mercado,.game-emocoes) .ev-choice-grid {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:clamp(8px,1.8vw,15px);
+}
+:is(.game-mercado,.game-emocoes) .ev-choice {
+  flex:1 1 110px;
+  max-width:160px;
+  min-width:80px;
+  min-height:clamp(94px,15vw,145px);
+  font:inherit;
+  font-size:clamp(.88rem,1.9vw,1.13rem);
+  color:var(--ev-ink);
+  font-weight:700;
+  border:2px solid var(--ev-border);
+  border-radius:19px;
+  background:linear-gradient(145deg,#fffdf4,#eadcbd);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:8px;
+  box-shadow:0 4px 0 #bcaf92, inset 0 2px 1px #fff;
+  cursor:pointer;
+  overflow-wrap:anywhere;
+}
+:is(.game-mercado,.game-emocoes) .ev-choice[aria-pressed="true"] {
+  border:3px solid #4e755d;
+  background:#dce8d2;
+  box-shadow:0 4px 0 #769482,inset 0 2px 1px #fff;
+}
+:is(.game-mercado,.game-emocoes) svg.ev-item-art,
+:is(.game-mercado,.game-emocoes) svg.ev-face {width:clamp(52px,9vw,92px);height:clamp(52px,9vw,92px);flex-shrink:0;filter:drop-shadow(0 4px 2px #70584122)}
+:is(.game-mercado,.game-emocoes) .ev-actions {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:10px;
+}
+:is(.game-mercado,.game-emocoes) .ev-action {
+  font:inherit;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  background:#fff9ed;
+  color:var(--ev-ink);
+  border:2px solid #aea58a;
+  box-shadow:0 3px 0 #b3a88c;
+  border-radius:16px;
+  min-height:54px;
+  min-width:88px;
+  padding:12px 18px;
+  font-weight:650;
+  cursor:pointer;
+  line-height:1.25;
+}
+:is(.game-mercado,.game-emocoes) .ev-primary {background:#567d65;color:#fff;border-color:#466751;box-shadow:0 3px 0 #3e5f4a}
+:is(.game-mercado,.game-emocoes) .ev-action[aria-pressed="true"] {background:#dce8d2;border-color:#486b54;box-shadow:0 3px 0 #77947d}
+:is(.game-mercado,.game-emocoes) button:disabled {opacity:.54;cursor:not-allowed;box-shadow:none}
+:is(.game-mercado,.game-emocoes) button:focus-visible {outline:4px solid #4b7785;outline-offset:3px}
+.game-emocoes .ev-care-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.game-emocoes .ev-care {width:100%;margin:0}
+.game-emocoes .ev-care-label {margin-top:2px}
+@media (max-width:520px) {
+  .game-emocoes .ev-emotion-scene {display:flex;flex-direction:column;align-items:stretch}
+  .game-emocoes .ev-story-art{max-height:160px}
+  .game-emocoes .ev-story-caption{border-left:0;border-top:1px solid #c6bba4}
+  .game-emocoes .ev-emotion-grid {gap:7px}
+  .game-emocoes .ev-choice {flex-basis:85px}
+  .game-mercado .ev-speech {font-size:.9rem;max-width:40%;top:8px;right:8px;padding:9px}
+  :is(.game-mercado,.game-emocoes) .ev-care-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  :is(.game-mercado,.game-emocoes) .ev-action {padding:10px;font-size:.95rem;min-width:76px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  :is(.game-mercado,.game-emocoes)[data-motion="normal"] .ev-choice {transition:background-color .16s ease,border-color .16s ease}
+}

@@ -1,0 +1,251 @@
+/* Modules 01–02: shared tactile visual language, fully local assets. */
+.game-jardim,.game-pares {
+  --toy-ink:#294c46;
+  --toy-green:#648c6a;
+  --toy-paper:#fff5dd;
+  --toy-line:#b9a783;
+  color:var(--toy-ink);
+  width:100%;
+  max-width:850px;
+  margin-inline:auto;
+  box-sizing:border-box;
+}
+.game-jardim *,.game-pares * {box-sizing:border-box}
+.game-jardim button,.game-pares button {
+  font:inherit;
+  color:var(--toy-ink);
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.game-jardim button:focus-visible,.game-pares button:focus-visible {
+  outline:3px solid #184755;
+  outline-offset:4px;
+}
+.game-jardim [hidden],.game-pares [hidden]{display:none!important}
+.game-jardim .garden-intro,.game-pares .pair-instruction {
+  margin:0 0 12px;
+  font-weight:650;
+  line-height:1.55;
+}
+.game-jardim .garden-intro p {margin:0}
+.game-jardim .garden-scene {
+  display:flex;
+  position:relative;
+  isolation:isolate;
+  min-height:210px;
+  align-items:flex-end;
+  overflow:hidden;
+  background:linear-gradient(180deg,#d7e9e5,#e8efce 82%,#ac9a7b 82%,#b9a58a);
+  border:1px solid #a7b6a0;
+  border-radius:25px;
+  box-shadow:inset 0 0 27px #567d6b12,0 5px 0 #e3dfc5;
+  padding:24px clamp(10px,3vw,38px) 18px;
+}
+.game-jardim .garden-cloud {
+  position:absolute;
+  z-index:-2;
+  width:90px;
+  height:28px;
+  border-radius:40px;
+  background:#fff8e5;
+  left:12%;
+  top:16%;
+  opacity:.68;
+  box-shadow:20px -7px 0 #fff8e5,45px 1px 0 -2px #fff8e5;
+}
+.game-jardim .garden-hills {
+  position:absolute;
+  inset:auto -8% 17%;
+  height:42%;
+  z-index:-2;
+  background:#a9c49a;
+  border-radius:45% 55% 0 0;
+  transform:rotate(-3deg);
+}
+.game-jardim .garden-ground {
+  z-index:-1;
+  position:absolute;
+  inset:auto 0 0;
+  height:24%;
+  background:#bba68a;
+  border-radius:20% 28% 0 0;
+  box-shadow:inset 0 8px 10px #8d795f16;
+}
+.game-jardim .garden-flowers {
+  position:relative;
+  display:flex;
+  flex:1;
+  align-items:flex-end;
+  justify-content:space-evenly;
+  gap:clamp(2px,1.5vw,12px);
+  width:100%;
+}
+.game-jardim .garden-flower {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-end;
+  min-width:44px;
+  max-width:135px;
+  padding:1px;
+  border:1px solid transparent;
+  background:transparent;
+  border-radius:16px;
+  line-height:1.2;
+}
+.game-jardim .garden-flower:hover{background:#fdf2d02b}
+.game-jardim .garden-flower svg {
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:156px;
+  overflow:visible;
+  filter:drop-shadow(1px 3px 2px #485d4533);
+}
+.game-jardim .garden-flower .soil-shadow {fill:#827258;opacity:.22}
+.game-jardim .garden-flower-name {
+  font-size:clamp(.68rem,2.4vw,.92rem);
+  font-weight:750;
+  background:#fff3d7;
+  margin-top:3px;
+  padding:4px 7px;
+  border-radius:13px;
+}
+.game-jardim .flower-open,.game-jardim .water-drop {visibility:hidden;opacity:0}
+.game-jardim .is-open .flower-closed{visibility:hidden;opacity:0}
+.game-jardim .is-open .flower-open,.game-jardim .is-watered .water-drop{visibility:visible;opacity:1}
+.game-jardim .pinwheel{transform-origin:45px 43px}
+.game-jardim.garden-wind .pinwheel{transform:rotate(36deg)}
+.game-jardim[data-motion="on"] .flower-open,
+.game-jardim[data-motion="on"] .water-drop{transition:opacity .25s ease}
+.game-jardim[data-motion="on"] .pinwheel{transition:transform .7s ease-out}
+.game-jardim .garden-tools {
+  display:flex;
+  justify-content:center;
+  align-items:stretch;
+  flex-wrap:wrap;
+  gap:12px;
+  margin:18px 0 2px;
+}
+.game-jardim .garden-tool,.game-jardim .garden-reset,.game-pares .pair-retry {
+  min-width:88px;min-height:48px;
+  display:inline-flex;align-items:center;justify-content:center;
+  gap:8px;
+  border:2px solid #9f9f80;
+  border-radius:17px;
+  background:var(--toy-paper);
+  padding:8px 14px;
+  box-shadow:0 4px 0 #a9a38744;
+  font-weight:750;
+}
+.game-jardim .garden-tool svg{width:48px;height:48px;display:block}
+.game-jardim .garden-tool[aria-pressed="true"] {
+  border-color:#467f70;
+  background:#d9ecdc;
+  box-shadow:0 0 0 2px #467f7044;
+}
+.game-jardim .garden-tool[aria-pressed="true"] span:after{content:' ✓'}
+.game-jardim .garden-reset{min-width:145px}
+
+.game-pares .pair-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,150px));
+  justify-content:center;
+  align-items:stretch;
+  gap:clamp(9px,2.6vw,20px);
+  padding:clamp(12px,3vw,23px);
+  border:1px solid #adbaa7;
+  background:radial-gradient(ellipse at 30% 15%,#e5ebd6,#c8d7c9);
+  border-radius:24px;
+  box-shadow:inset 0 1px 12px #8eaa8d22,0 5px 0 #e6e4cc;
+}
+.game-pares .pair-grid[data-count="6"]{grid-template-columns:repeat(3,minmax(0,145px))}
+.game-pares .pair-card {
+  min-height:96px;
+  min-width:44px;
+  border:2px solid #9ba99b;
+  background:#8db3a5;
+  border-radius:18px;
+  padding:7px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  position:relative;
+  box-shadow:0 5px 0 #78908666,inset 0 2px 2px #eef7e266;
+}
+.game-pares .pair-card-face {
+  display:none;
+  width:100%;
+  min-height:100%;
+  flex-direction:column;justify-content:center;align-items:center;
+  gap:2px;
+  overflow-wrap:anywhere;
+}
+.game-pares .pair-card svg{display:block;width:100%;max-width:90px;aspect-ratio:1}
+.game-pares .pair-card-face svg{filter:drop-shadow(0 3px 2px #6e675424)}
+.game-pares .pair-card-back {
+  display:grid;place-items:center;
+  border:1px dashed #edf1d7;
+  border-radius:11px;
+  width:100%;height:100%;
+  padding:3px;
+  background:#729d9099;
+}
+.game-pares .pair-card.is-revealed {
+  border-color:#d1b985;
+  background:linear-gradient(145deg,#fff4d9,#f1e0bc);
+}
+.game-pares .pair-card.is-revealed .pair-card-face {display:flex}
+.game-pares .pair-card.is-revealed .pair-card-back {display:none}
+.game-pares .pair-card.is-selected {
+  outline:3px solid #446776;
+  outline-offset:1px;
+  border-color:#446776;
+}
+.game-pares .pair-card.is-matched {
+  border-color:#557b64;
+  background:#e4efce;
+  cursor:default;
+  box-shadow:0 3px 0 #6e896844;
+}
+.game-pares .pair-label {
+  font-size:clamp(.72rem,2.2vw,.94rem);
+  text-align:center;
+  font-weight:750;
+  line-height:1.12;
+}
+.game-pares .pair-found {
+  color:#294c46;
+  font-weight:750;
+  font-size:.66rem;
+  line-height:1;
+  margin-top:3px;
+  display:block;
+  background:#b7d4ac;
+  border-radius:10px;
+  padding:4px 6px;
+  position:absolute;
+  top:3px;right:3px;
+  box-shadow:0 1px 0 #6a826144;
+}
+.game-pares .pair-card.is-matched .pair-card-face{padding-top:13px}
+.game-pares .pair-footer {display:flex;min-height:70px;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+.game-pares .pair-progress {font-size:1rem;font-weight:700;margin:0}
+.game-pares .pair-retry {background:#fff3dc;min-width:140px}
+@media (max-width:420px) {
+  .game-jardim .garden-scene {min-height:180px;padding:24px 6px 14px}
+  .game-jardim .garden-flower-name {font-size:.68rem;padding:4px 3px}
+  .game-jardim .garden-flowers {flex-wrap:wrap}
+  .game-jardim .garden-flowers:has(.garden-flower:nth-child(4)) .garden-flower {flex:0 0 29%}
+  .game-jardim .garden-tool {padding:6px 9px;min-width:90px}
+  .game-jardim .garden-tool svg{width:36px;height:36px}
+  .game-jardim .garden-reset{flex:1 0 70%;max-width:250px}
+  .game-pares .pair-card {padding:5px;min-height:80px;border-radius:14px}
+  .game-pares .pair-card svg {max-width:60px}
+  .game-pares .pair-found {font-size:.59rem;padding:3px 4px}
+  .game-pares .pair-grid[data-count="6"] {grid-template-columns:repeat(2,minmax(0,120px))}
+}
+@media (prefers-reduced-motion:reduce){
+  .game-jardim *,.game-pares *{animation:none!important;transition:none!important}
+}
