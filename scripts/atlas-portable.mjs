@@ -4,8 +4,8 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { mkdir } from 'node:fs/promises';
 import { atlas } from '../src/atlas/catalog.mjs';
+import { out } from './browser-paths.mjs';
 
-const out=process.env.SMOKE_OUT || '/tmp/evolui-smoke';
 const shots=process.env.SHOTS==='1';
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined,args:['--disable-gpu']});
 try {

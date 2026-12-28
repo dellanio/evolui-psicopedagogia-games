@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
-const out = process.env.SMOKE_OUT || '/tmp/evolui-smoke';
+import { out } from './browser-paths.mjs';
 await mkdir(out, { recursive: true });
 const b = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || undefined,
