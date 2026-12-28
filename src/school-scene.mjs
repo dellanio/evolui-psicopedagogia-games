@@ -185,6 +185,7 @@ export function mountSchool(
     disposed = false,
     frozen = false,
     drag = null,
+    pendingTap = null,
     lastTime = 0;
   const roomLabel = canvas.getAttribute('aria-label');
   const roomNav = container.parentElement.querySelector('.accessible-controls');
@@ -383,6 +384,7 @@ export function mountSchool(
   }
   function down(e) {
     if (outdoors || crossing || preparing || stage || frozen || drag || !e.isPrimary || e.button !== 0) return;
+    pendingTap = null;
     drag = {
       id: e.pointerId,
       idAtDown: pick(e),
@@ -416,13 +418,21 @@ export function mountSchool(
     canvas.releasePointerCapture?.(e.pointerId);
     canvas.style.cursor = 'grab';
     if (!action || frozen) return;
-    if (action === 'outdoors') return garden();
     if (action === 'floor') {
       framed = false;
       index = -1;
       change(moveToFloor(pose, hit.x, hit.z));
       return;
     }
+    // The touch click follows pointerup and can land on a newly mounted card.
+    // Finish the original gesture on the canvas before adding any controls.
+    pendingTap = action;
+  }
+  function activate() {
+    const action = pendingTap;
+    pendingTap = null;
+    if (!action || frozen || stage || outdoors || preparing || crossing || disposed) return;
+    if (action === 'outdoors') return garden();
     if (action === 'rest' || action === 'pause') return onPause(action);
     if (action === 'prev' || action === 'next') return browse(action === 'prev' ? -1 : 1);
     enter(action);
@@ -514,6 +524,7 @@ export function mountSchool(
     pointerdown: down,
     pointermove: pointerMove,
     pointerup: up,
+    click: activate,
     pointercancel: cancel,
     lostpointercapture: cancel,
     webglcontextlost: onLost,
@@ -528,6 +539,7 @@ export function mountSchool(
     stage?.hold();
     frozen = true;
     drag = null;
+    pendingTap = null;
 
     cancelAnimationFrame(raf);
     raf = 0;

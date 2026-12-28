@@ -91,6 +91,16 @@ try {
     await page.locator('.toy-controls').waitFor({ state: 'detached' });
     assert(await canvas.evaluate((c) => c.isConnected));
   };
+  const checkOpened = async (id) => {
+    await ready.waitFor();
+    assert.equal(await ready.getAttribute('data-station'), id);
+    if (id === 'pares') {
+      const cards = ready.locator('button[data-key^="card:"]');
+      assert.equal(await cards.count(), 4);
+      assert.equal(await cards.and(page.locator('[aria-pressed=true]')).count(), 0,
+        'O toque de entrada não pode selecionar uma carta');
+    }
+  };
   assert.equal(await page.locator('.accessible-controls [data-game]').count(), 8);
   assert.equal(garden.length, 35);
   for (const id of (process.env.GAMES || ids.join(',')).split(',')) {
@@ -99,12 +109,10 @@ try {
     await page.setViewportSize({ width: 1440, height: 810 });
     await sync();
     await page.touchscreen.tap(x, y);
-    await ready.waitFor();
-    assert.equal(await ready.getAttribute('data-station'), id);
+    await checkOpened(id);
     await back();
     await page.touchscreen.tap(px, py);
-    await ready.waitFor();
-    assert.equal(await ready.getAttribute('data-station'), id);
+    await checkOpened(id);
     for (let L = 1; L <= 3; L++) {
       const code = id + '-' + L;
       await page.setViewportSize(screens[L - 1]);
