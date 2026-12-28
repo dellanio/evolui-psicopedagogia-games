@@ -89,6 +89,7 @@ export function mountSchool(
     shelves = collection(),
     onZone = () => {},
     onSelect = () => {},
+    onAtlas = () => {},
     onLevel = () => {},
     onReturn = () => {},
     getSettings = () => ({}),
@@ -430,6 +431,7 @@ export function mountSchool(
     const info = (outdoors ? shelves.garden : positions).find(t => t.id === id);
     if (!info || stage || frozen || disposed || crossing || preparing) return;
     if (info.url) return visitLink(info);
+    if (info.family) return onAtlas(info);
     const load = beginLoading('Preparando ' + info.title + '…');
     try {
       playAt(info,id);

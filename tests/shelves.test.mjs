@@ -8,6 +8,9 @@ const favorites = ['jardim', 'pares', 'estacao', 'rotina', 'mercado', 'emocoes',
 const extras = [
   'bolinha', 'memoria', 'sombra', 'sequencia', 'montagem', 'logica',
   'dia', 'sentir', 'calma', 'frases', 'construcao',
+  'ninhos', 'tatu', 'correio', 'pomares', 'ponte-numeros', 'quitanda', 'relogio', 'mala',
+  'oficios', 'varal', 'palavras', 'sentidos', 'sons', 'batuque', 'sombras', 'rampa',
+  'casa', 'cena', 'metades', 'retalhos', 'horta', 'finais', 'atelie', 'mudou',
 ];
 const ids = (items) => items.map(({ id }) => id);
 const link = (n) => ({ id: 'link-' + n, title: 'Jogo ' + n, url: 'https://jogos.example/' + n });
@@ -41,9 +44,9 @@ test('a sala mantém os oito favoritos e o jardim começa com os seis jogos educ
   assert.deepEqual(ids(shelves.room), favorites);
   assert.deepEqual(ids(shelves.garden), extras);
   assert.equal(capacity, 6);
-  assert.equal(pageCount(shelves.garden), 2);
+  assert.equal(pageCount(shelves.garden), 6);
   assert.deepEqual(ids(shelfPage(shelves.garden, 0)), extras.slice(0, 6));
-  assert.deepEqual(ids(shelfPage(shelves.garden, 1)), extras.slice(6));
+  assert.deepEqual(ids(shelfPage(shelves.garden, 1)), extras.slice(6,12));
   const memory = shelves.garden.find((game) => game.id === 'memoria');
   assert.equal(memory.launch, 'pares');
   assert.equal(memory.level, 2);

@@ -57,11 +57,14 @@ try {
   await page.locator('#resume-game').click();
   assert.equal(await page.locator('.pair-card[aria-pressed=true]').count(), 1);
   await page.locator('#back').click();
-  assert.equal(await page.locator('.game-card').count(), 19);
+  assert.equal(await page.locator('.game-card').count(), 43);
   assert.deepEqual(
     await page.locator('.catalog-grid').evaluateAll((grids) => grids.map((g) => g.children.length)),
-    [8, 11],
+    [8, 35],
   );
+  await page.locator('[data-game=ninhos]').click();
+  await page.locator('.atlas-board .ct-game button').first().click();
+  await page.locator('.atlas-top [data-act=back]').click();
   assert.deepEqual(errors, []);
   console.log('OK — HTML local sem rede, foco no trem, retorno à mesma vista e pausa com carta preservada.');
 } finally {

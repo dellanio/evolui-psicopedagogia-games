@@ -1,0 +1,74 @@
+.quintal {
+  padding:clamp(10px,2vw,22px); background:#f1efdb; border-radius:23px;
+  text-align:center; font-size:clamp(.94rem,1.7vw,1.16rem); line-height:1.32;
+  border:2px solid #e5dfbb; box-shadow:inset 0 2px 6px #80704111; font-weight:650;
+}
+.quintal header {display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 auto 16px}
+.quintal h2 {font-size:clamp(1.15rem,2.3vw,1.6rem); margin:0; text-align:left; text-wrap:balance;outline:none}
+.quintal header b {font-size:.9rem; white-space:nowrap; border-radius:18px; background:#fff9eb; padding:6px 12px}
+.quintal p {margin:12px auto 4px;max-width:56ch}
+.quintal button {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:48px;
+  padding:9px 16px; background:#fffcf2; border:1px solid #dbc9a9;
+  border-radius:16px; box-shadow:0 4px 0 #c5a478; font-weight:750; font-size:inherit;
+}
+.quintal :is(button[aria-pressed=true],.q-primary) {background:#227361;color:white;border-color:#215d49;box-shadow:0 4px 0 #114637}
+.quintal .q-row {display:flex; justify-content:center; align-items:stretch; margin:12px 0 5px; flex-wrap:wrap; gap:12px}
+.quintal .q-icon {font-size:clamp(2.75rem,7.5vw,5rem); line-height:1.24; filter:drop-shadow(0 3px 1px #5631142b)}
+.quintal :is(.q-option,.q-instrument,.q-basket,.q-toy) {flex-direction:column; min-width:0; flex:1; max-width:220px; border-radius:22px; padding:12px 5px}
+.quintal .q-options {flex-wrap:nowrap; margin:18px auto}
+.q-theater {
+  width:min(100%,620px); margin:10px auto 16px; border-radius:28px 28px 14px 14px; padding:10px 11%;
+  background:repeating-linear-gradient(97deg,#bb4a3a,#ce5f4b 4%,#ac3f39 8%); border:6px solid #914432; box-shadow:0 5px 0 #a66741;
+}
+.q-curtain {border-radius:50% 50% 8px 8px /24px 24px 8px 8px;background:#fff6dc; box-shadow: inset 0 5px 0 #763e2b40; min-height:140px;display:flex; justify-content:center; align-items:center; padding:14px;gap:8px;flex-wrap:wrap}
+.q-curtain>span:only-child {font-size:3.8rem;color:#983d2d}
+.q-batuque {background:#ecdfca}
+.q-strip {display:flex;align-items:center;justify-content:center;gap:12px;margin:10px auto;flex-wrap:wrap}
+.quintal .q-strip .q-row {margin:0;gap:6px}
+.q-beat {width:clamp(29px,6vw,58px);aspect-ratio:1;display:grid;place-content:center;border-radius:12px;background:#fffbef;border:2px dashed #ad8a5c;font-size:clamp(1.05rem,3vw,2rem)}
+.q-lit {outline:4px solid #26765e;background:#ffe397}
+.q-pads .q-instrument {background:#ffe2ac;box-shadow:0 6px 0 #b98351;font-size:1em}
+.q-pads .q-instrument:nth-child(2){background:#cbe9d2}
+.q-pads .q-instrument:nth-child(3){background:#f9d6c5}
+.q-pads .q-instrument:nth-child(4){background:#d5e8fa}
+.q-pads .q-instrument[aria-pressed=true]{opacity:1;outline:4px solid #26765e;color:#173e34}
+.quintal .q-pads{margin:20px auto 24px}
+.q-horta {background:#e0efce}
+.q-market {display:flex;gap:18px;align-items:center;justify-content:center;margin:0 auto 16px}
+.q-market ol {display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:10px;list-style:none;background:repeating-linear-gradient(#bc8047,#bc8047 6px,#ad703b 6px,#ad703b 10px);border-radius:14px 14px 26px 26px;margin:6px auto}
+.q-market li {display:grid;place-items:center;width:clamp(26px,5vw,54px);aspect-ratio:1;background:#ffedc4;border-radius:50%}
+.q-market li.q-in {background:#fff}
+.q-market li svg {width:100%}
+.q-horta button:is(.q-basket,.q-option) {touch-action:none; user-select:none; position:relative;}
+.quintal button.q-basket {background:#fffdf4;border:2px dashed #799863;box-shadow:none}
+.quintal button.q-basket[aria-pressed=true]{outline:4px solid #47876a;color:#20574b}
+.q-horta button svg {width:100%;max-height:clamp(84px,17vh,148px);pointer-events:none}
+.q-horta .q-floating {z-index:6;pointer-events:none;opacity:.88}
+.q-finais {background:#f6e6cd}
+.quintal .q-books {margin-bottom:15px;gap:7px;font-size:max(.89em,14px)}
+.q-story {width:min(410px,98%);border-radius:20px;display:block;margin:auto}
+.q-finais article {padding:12px 4px;margin:auto;max-width:700px;background:#fffcf2;border-radius:18px;box-shadow:0 4px 0 #dac29d}
+.q-finais .q-choice .q-icon {font-size:2rem}
+.quintal .q-shelf {border-bottom:16px solid #ac6f44;box-shadow:0 5px 0 #77442e;border-radius:12px; background:#d9b589;padding:14px 10px;margin:10px auto 22px;display:grid;grid-auto-columns:1fr;grid-auto-flow:column;gap:8px}
+.q-shelf .q-toy {display:flex;align-items:center;justify-content:center;font-size:max(.91em,14px);background:#fff6dc;color:#5c341b}
+.q-shelf .q-icon {font-size:clamp(2.4rem,7.2vw,4.8rem)}
+.q-shelf .q-found {outline:4px solid #248164; background:#d3f4de}
+@media(max-width:610px) {
+  .quintal .q-shelf {grid-template-columns:repeat(3,1fr);grid-auto-flow:row}
+  .quintal .q-toy {padding:6px 2px}
+  .quintal .q-pads {display:grid;grid-template-columns:1fr 1fr}
+  .quintal .q-pads button {max-width:none}
+  .quintal .q-row {gap:7px}
+  .quintal .q-icon {font-size:2.25rem}
+  .quintal button {padding:6px}
+  .quintal .q-option {font-size:.89rem}
+  .q-market {gap:7px}
+  .q-market ol {padding:6px}
+  .q-theater {padding:6px 7%}
+  .q-curtain {padding:8px}
+  .q-books button {flex:1 1 41%}
+  .quintal .q-strip .q-row {gap:3px}
+}
+
+.q-horta .q-photo {width:min(100%,17vh,148px);aspect-ratio:1;background-size:400% 200%;mix-blend-mode:multiply;pointer-events:none}

@@ -1,3 +1,4 @@
+import { atlas } from '../atlas/catalog.mjs';
 import { games } from '../catalog.mjs';
 const extras = [
   ['bolinha','Onde está a bolinha?','Lembrar em que copo está a bolinha','🔴','#ffe0cf'],
@@ -17,7 +18,7 @@ export const careIds = new Set(['dia','sentir','calma','frases']);
 // The memory game is a shortcut to the hidden-card mode of Oficina dos Pares.
 const memory = { ...games.find(g => g.id === 'pares'), id: 'memoria', title: 'Jogo da Memória',
   launch: 'pares', level: 2, goal: 'Virar as cartas e encontrar os pares' };
-export const activities = [...games, ...extras, memory];
+export const activities = [...games, ...extras, memory, ...atlas];
 export const findActivity = id => activities.find(g => g.id === id);
 export const order = ['bolinha','memoria','sombra','sequencia','montagem','logica',
   'dia','sentir','calma','frases','construcao'];
