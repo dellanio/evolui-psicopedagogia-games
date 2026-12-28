@@ -84,7 +84,7 @@ function setup(t, garden) {
   return { view, panel, nav, zoom, signs, cards, selected, ids, resize, check, frames };
 }
 
-test('a aproximação termina nas duas estantes com todos os onze cartões em ambas as orientações', t => {
+test('a aproximação termina nas duas primeiras estantes com doze cartões em ambas as orientações', t => {
   const { garden } = collection();
   const { view, resize, panel, frames, nav, check } = setup(t, garden);
   resize(1024, 768);
@@ -95,13 +95,13 @@ test('a aproximação termina nas duas estantes com todos os onze cartões em am
   assert.equal(panel.hidden, true);
   view.show();
   assert.equal(panel.hidden, false);
-  assert.equal(nav.firstChild.hidden, true);
-  assert.equal(nav.lastChild.hidden, true);
-  assert.equal(garden.length, 11);
+  assert.equal(nav.firstChild.hidden, false);
+  assert.equal(nav.lastChild.hidden, false);
+  assert.equal(garden.length, 35);
   for (const [w,h,rows] of [[1024,768,2], [768,1024,4], [390,844,4], [960,540,2]]) {
     resize(w,h);
     view.draw();
-    check(garden, 2, rows);
+    check(garden.slice(0,12), 2, rows);
   }
 });
 
@@ -110,7 +110,7 @@ test('o letreiro amplia a estante, preserva a seleção na volta e permite ver a
   const { view, resize, nav, signs, cards, selected, zoom, check } = setup(t, garden);
   resize(1024, 768);
   view.show();
-  const normal = check(garden, 2, 2);
+  const normal = check(garden.slice(0,12), 2, 2);
   assert.deepEqual(signs.children.map(s => s['aria-label']), ['Ampliar Descobertas', 'Ampliar Dia a dia']);
   signs.children[1].onclick();
   assert.ok(check(shelfPage(garden, 1), 1, 2) > normal);
@@ -129,7 +129,7 @@ test('o letreiro amplia a estante, preserva a seleção na volta e permite ver a
   view.draw();
   check(shelfPage(garden, 0), 1, 2);
   zoom.onclick();
-  check(garden, 2, 2);
+  check(garden.slice(0,12), 2, 2);
 });
 
 test('cada vista cobre até duas estantes e cada ampliação mostra apenas a escolhida', () => {
@@ -153,7 +153,7 @@ test('cada vista cobre até duas estantes e cada ampliação mostra apenas a esc
 });
 
 test('a terceira estante é criada sob demanda e a navegação volta ao primeiro par', t => {
-  const { garden } = collection();
+  const garden = collection().garden.slice(0,11);
   for (let i = 0; i < 2; i++)
     garden.push({id:'link-' + i, title:'Jogo ' + i, url:'https://example.org/' + i});
   assert.equal(pageCount(garden), 3);
@@ -168,4 +168,29 @@ test('a terceira estante é criada sob demanda e a navegação volta ao primeiro
   assert.deepEqual(ids(), garden.slice(0,12).map(item => item.id));
   nav.firstChild.onclick();
   assert.deepEqual(ids(), [garden[12].id]);
+});
+
+test('o acervo de onze cartões continua visível sem setas extras', t => {
+  const garden = collection().garden.slice(0,11);
+  const { view, resize, nav, check } = setup(t, garden);
+  resize(1024,768);
+  view.show();
+  assert.equal(nav.firstChild.hidden,true);
+  assert.equal(nav.lastChild.hidden,true);
+  check(garden,2,2);
+});
+
+test('os três pares de estantes mostram as 35 atividades uma vez em cada volta', t => {
+  const {garden}=collection();
+  const {view,resize,nav,ids,check}=setup(t,garden);
+  resize(1024,768);
+  view.show();
+  const visited=[];
+  for(let i=0;i<3;i++) {
+    check(garden.slice(i*12, i*12+12),2,2);
+    visited.push(...ids());
+    nav.lastChild.onclick();
+  }
+  assert.deepEqual(visited,garden.map(g=>g.id));
+  assert.deepEqual(ids(),garden.slice(0,12).map(g=>g.id));
 });

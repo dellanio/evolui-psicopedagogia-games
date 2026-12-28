@@ -1,9 +1,9 @@
 import { chromium } from 'playwright';
 import { readFile, mkdir } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
+import { assetFile, out } from './browser-paths.mjs';
 
-const base = resolve(process.env.TEST_DIST || 'dist'),
-  out = process.env.SMOKE_OUT || '/tmp/evolui-smoke';
+const base = resolve(process.env.TEST_DIST || 'dist');
 await mkdir(out, { recursive: true });
 const mime = {
   '.html': 'text/html',
@@ -51,8 +51,8 @@ async function prepare(viewport, hasTouch = false, noWebGL = false) {
       external.push(u.origin);
       return route.abort();
     }
-    const p = resolve(base, '.' + (u.pathname === '/' ? '/index.html' : u.pathname));
-    if (!p.startsWith(base + '/')) return route.abort();
+    const p = assetFile(base, u.pathname);
+    if (!p) return route.abort();
     try {
       await route.fulfill({
         body: await readFile(p),

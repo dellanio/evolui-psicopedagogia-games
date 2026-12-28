@@ -9,6 +9,8 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node scripts/smoke-browser.mjs",
+    "test:atlas": "node scripts/atlas-contar.mjs && node scripts/atlas-vila.mjs && node scripts/atlas-oficina.mjs && node scripts/atlas-quintal.mjs",
+    "test:atlas-offline": "node scripts/atlas-portable.mjs",
     "test:scene": "node scripts/scene-check.mjs",
     "test:portable": "node scripts/smoke-portable.mjs",
     "portable": "node scripts/portable.mjs",

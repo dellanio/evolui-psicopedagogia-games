@@ -1,3 +1,5 @@
+import { atlas } from '../atlas/catalog.mjs';
+import { text3D } from './labels.mjs';
 import { MeshBasicMaterial, SphereGeometry } from 'three';
 import { C, TAU, group, ink, jade, milk, honey, red } from '../play/wood.mjs';
 import { polygon } from '../room/craft.mjs';
@@ -303,7 +305,18 @@ export function emblem(k, parent, id) {
         else k.star(page,0,0,0.209,0.284,honey);
       }
       break;
-    default: globe(k,g);
+    default: {
+      const item=atlas.find(game=>game.id===id);
+      if (!item) { globe(k,g); break; }
+      const tint={contar:sky,vila:meadow,oficina:plum,quintal:coral}[item.family];
+      disc(k,g,0,0,0.071,0.566,tint,0.14);
+      disc(k,g,0,0,0.15,0.492,milk);
+      text3D(k,g,item.icon,0,0.02,0.19,1.04,0.92);
+      for (const side of [-1,1]) {
+        k.star(g,side*0.818,side*0.144,0.093,0.174,honey);
+        disc(k,g,side*0.726,-side*0.199,0.094,0.073,tint);
+      }
+    }
   }
   return g;
 }

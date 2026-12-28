@@ -1,3 +1,5 @@
+import { modeFor } from './atlas/catalog.mjs';
+import { playAtlas } from './atlas/host.mjs';
 import './games/construcao.css';
 import { beginLoading } from './loading.mjs';
 import './outdoor/yard.css';
@@ -34,7 +36,7 @@ let settings = roomSettings(saved ?? { motion: true, animate: true }),
   scene = null,
   disposeGame = null,
   revision = 0,
-  view = 'room',
+  view = location.hash === '#atlas' || document.body.dataset.start === 'atlas' ? 'atlas' : 'room',
   paused = false;
 const byId = (id) => document.getElementById(id);
 function save() {
@@ -115,18 +117,39 @@ async function loadingScreen(label, immediate, render) {
 }
 
 function renderHome() {
-  const list = view === 'list';
+  const list = view !== 'room';
   const heavy = list ? shelves.garden.length > 80 : !roomNode || !scene || roomError;
   return loadingScreen(list ? 'Organizando os jogos…' : 'Preparando a escola…', heavy, showHome);
 }
 async function showHome(token, load) {
   titleTab('Escola de descobertas');
   document.body.classList.toggle('immersive', view === 'room');
+  if (view === 'atlas') {
+    let directory;
+    try {
+      ({directory} = await import('./atlas/directory.mjs'));
+    } catch {
+      if (token !== revision) return;
+      view = 'list';
+      const focus = await showHome(token,load);
+      byId('main').querySelector('.welcome p').textContent =
+        'O índice ilustrado não abriu. Você pode escolher as mesmas atividades na lista.';
+      return focus;
+    }
+    if (token !== revision) return;
+    titleTab('Brincadeiras do Atlas');
+    app.innerHTML = header() + '<main id="main"></main>';
+    wireHeader();
+    directory(byId('main'), launchAtlas, () => switchView('list'));
+    window.scrollTo(0,0);
+    return;
+  }
   if (view === 'list') {
     app.innerHTML =
       header() +
-      `<main id="main"><section class="welcome"><div><span class="eyebrow">MODO ALTERNATIVO</span><h1>O que vamos brincar?</h1><p>Escolha a atividade, no seu ritmo.</p></div><button id="room-tab" class="primary">← Voltar à sala 3D</button></section><section class="list-section"><h2>Sala</h2>${catalog(shelves.room)}<h2>Jardim da Ciranda</h2>${catalog(shelves.garden)}</section><footer><span>✿ evolui.</span><p>Jogos de aprendizagem e diversão. Não substituem acompanhamento profissional.</p></footer></main>`;
+      `<main id="main"><section class="welcome"><div><span class="eyebrow">MODO ALTERNATIVO</span><h1>O que vamos brincar?</h1><p>Escolha a atividade, no seu ritmo.</p></div><button class="quiet-button" id="atlas-tab">24 brincadeiras do Atlas</button><button id="room-tab" class="primary">← Voltar à sala 3D</button></section><section class="list-section"><h2>Sala</h2>${catalog(shelves.room)}<h2>Jardim da Ciranda</h2>${catalog(shelves.garden)}</section><footer><span>✿ evolui.</span><p>Jogos de aprendizagem e diversão. Não substituem acompanhamento profissional.</p></footer></main>`;
     wireHeader();
+    byId('atlas-tab').onclick = () => switchView('atlas');
     byId('room-tab').addEventListener('click', () => switchView('room'));
     app
       .querySelectorAll('[data-game]')
@@ -175,6 +198,7 @@ async function showHome(token, load) {
         byId('main')?.setAttribute('aria-label', outdoors ? 'Jardim da Ciranda' : 'Sala circular da Evolui');
         byId('world')?.setAttribute('aria-label', outdoors ? 'Estante do jardim' : 'Sala circular. Toque na porta para abrir o jardim.');
       },
+      onAtlas: launchAtlas,
       onSelect: (id) => {
         titleTab(itemById(id).title);
       },
@@ -209,7 +233,21 @@ async function showHome(token, load) {
     byId('fallback-list').addEventListener('click', () => switchView('list'));
   }
 }
+function launchAtlas(game) {
+  if (document.querySelector('dialog[open]')) return;
+  const previous = document.title;
+  scene?.hold();
+  silence();
+  const origin = document.activeElement;
+  playAtlas(game, settings, save, titleTab, () => {
+    document.title = previous;
+    if (view === 'room') scene?.resume(settings);
+    if (!origin?.isConnected && origin?.dataset.activity === game.id)
+      app.querySelector('[data-activity="' + game.id + '"]')?.focus({preventScroll:true});
+  });
+}
 async function renderGame(id, page = 1) {
+  if (itemById(id)?.family) return launchAtlas(itemById(id));
   if (!active && view === 'room') returnControl = document.activeElement;
   previousGame = id;
   const game = itemById(id);
@@ -291,6 +329,7 @@ function openPanel(reason = 'pause') {
   silence();
   const playing = !!scene?.playing();
   const outside = scene?.outdoors();
+  const variant = modeFor(active?.id || (playing && document.querySelector('.toy-controls')?.dataset.station));
   const room = !active && view === 'room' && !playing;
   const panel = document.createElement('dialog');
   panel.id = 'room-panel';
@@ -303,8 +342,9 @@ function openPanel(reason = 'pause') {
     </div>
     <div class="pause-actions">
       <button class="primary" id="resume-game" autofocus>${symbol('resume')}Continuar</button>
+      ${variant ? '<button class="quiet-button" id="open-variant">' + variant.title + '</button>' : ''}
       ${room && !outside ? '<button class="quiet-button" id="open-garden">Jardim da Ciranda</button>' : ''}
-      ${room ? '<button class="quiet-button" id="entry">Voltar à entrada</button><button class="quiet-button" id="direct">' + symbol('list') + 'Ver todos os jogos</button>' : ''}
+      ${room ? '<button class="quiet-button" id="atlas-page">Brincadeiras do Atlas</button><button class="quiet-button" id="entry">Voltar à entrada</button><button class="quiet-button" id="direct">' + symbol('list') + 'Ver todos os jogos</button>' : ''}
       ${active || playing ? '<button class="quiet-button" id="back-to-room">' + symbol('house') + (outside && playing ? 'Voltar ao jardim' : 'Voltar à sala') + '</button>' : ''}
       ${!active && !playing ? '<button class="quiet-button" id="organize">Organizar jogos · Adultos</button>' : ''}
     </div>
@@ -401,9 +441,11 @@ function openPanel(reason = 'pause') {
   };
   if (room) {
     if (!outside) byId('open-garden').onclick=()=>leave(()=>scene?.garden());
+    byId('atlas-page').onclick = () => leave(() => switchView('atlas'));
     byId('entry').onclick = () => leave(() => scene?.reset());
     byId('direct').onclick = () => leave(() => switchView('list'));
   }
+  if (variant) byId('open-variant').onclick = () => leave(() => launchAtlas(variant));
   if (playing) byId('back-to-room').onclick = () => leave(() => scene.exit());
   if (active) byId('back-to-room').onclick = () => leave(() => switchView('room'));
 }

@@ -34,3 +34,8 @@ if (!html.includes('toy-controls') || html.includes('src="/src/main.mjs"'))
 await mkdir('dist', { recursive: true });
 await writeFile('dist/Evolui-3D.html', html);
 console.log('dist/Evolui-3D.html', Buffer.byteLength(html));
+
+// The same offline bundle can start at the illustrated index on phones.
+if (!html.includes('<body>')) throw Error('Início do documento ausente.');
+await writeFile('dist/Evolui-Atlas.html',html.replace('<body>', '<body data-start="atlas">'));
+console.log('dist/Evolui-Atlas.html');

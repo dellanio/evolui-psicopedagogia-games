@@ -18,20 +18,43 @@ A seta de retorno também interrompe a aproximação. A câmera volta à posiç�
 
 Toque na porta verde entre a raposa e o trem. A porta abre para dentro e a câmera atravessa a entrada. **Pular animação** leva direto às estantes. O jogo também faz o trajeto instantaneamente com redução de movimento no aparelho ou com animações ou movimento da câmera desativados nos ajustes.
 
-Na horizontal, as duas estantes ficam lado a lado. Na vertical, uma fica acima da outra. Cada estante tem seis nichos com espaço para um cartão ilustrado e seu título. Um toque na figura ou no nome abre o jogo. A seta de retorno recupera a mesma vista. Para ampliar os cartões, toque no letreiro da estante ou em **Ampliar estante**. Use as setas para alternar entre estantes e **Ver estantes** para recuperar a vista geral. A escola ao fundo e o botão **Sala** levam de volta à sala.
+O jardim tem 35 cartões em seis estantes, organizadas em três pares. Na horizontal, duas estantes ficam lado a lado. Na vertical, uma fica acima da outra. Cada estante tem seis nichos com espaço para um cartão ilustrado e seu título. Um toque na figura ou no nome abre o jogo. A seta de retorno recupera a mesma vista. Para ampliar os cartões, toque no letreiro da estante ou em **Ampliar estante**. Use as setas para alternar entre estantes e **Ver estantes** para recuperar a vista geral. A escola ao fundo e o botão **Sala** levam de volta à sala.
 
 | Na primeira visita | Cartões |
 | --- | --- |
 | Descobertas | Onde está a bolinha?, Jogo da Memória, Adivinhe a Sombra, Sequência Musical, Quebra-cabeça e Lógica |
-| Dia a dia | Meu Dia, Como Estou, Respira Comigo, Minhas Frases e Construção em Dupla |
+| Dia a dia | Meu Dia, Como Estou, Respira Comigo, Minhas Frases, Construção em Dupla e Ninhos de Contar |
+| Mais jogos · 3 | Cadê o Tatu?, Correio de Figuras, Pomares Gêmeos, Ponte dos Números, Caixa da Quitanda e Relógio da Praça |
+| Mais jogos · 4 | Mala de Sol e Chuva, Quem Usa Isso?, Varal de Pistas, Fábrica de Palavras, Lupa dos Sentidos e Quem Fez Esse Som? |
+| Mais jogos · 5 | Batuque do Quintal, Teatro de Sombras, Rola ou Para?, Casa de Bolso, Cena Seguinte e Oficina de Metades |
+| Mais jogos · 6 | Retalhos da Vila, Da Horta à Cesta, Histórias de Dois Finais, Ateliê de Estampas e O Que Mudou? |
 
 Jogo da Memória é um atalho para o nível 2 de Oficina dos Pares. Em Sequência Musical, as flores mostram a ordem mesmo com o som desligado. Meu Dia usa uma rotina de exemplo. É possível marcar ou desmarcar uma etapa durante a atividade. Como Estou aceita mais de um sentimento. Respira Comigo inclui uma opção de silêncio. Minhas Frases combina até três figuras e deixa a criança escolher quando falar. Os pedidos rápidos continuam em Minha Voz na sala.
+
+### Brincadeiras do Atlas
+
+Na pausa da sala ou do jardim, escolha **Brincadeiras do Atlas**. A lista acessível oferece o mesmo índice, disponível também pelo endereço `/#atlas`. Use os filtros por tema para mostrar parte das 24 fichas. Toque no nome **evolui** para entrar na sala 3D ou use **Ver todo o acervo** para ir à lista completa.
+
+A janela de cada jogo aceita teclado e toque. Os números de 1 a 3 selecionam a dificuldade e recomeçam a atividade. A mão mostra uma dica, a seta circular reinicia a partida e o alto-falante controla o som. Esc alterna a pausa e **Voltar** fecha a janela. A dificuldade escolhida dentro da janela vale para aquela partida. Os registros de desenhos, sentimentos e tentativas não são gravados.
+
+Há vinte jogos e quatro modos que também podem ser abertos pela pausa de um brinquedo. Fechar o modo recupera a partida de origem.
+
+| Brinquedo | Modo |
+| --- | --- |
+| Mercado das Escolhas | Da Horta à Cesta |
+| Histórias e Emoções | Histórias de Dois Finais |
+| Trilhas e Desenhos | Ateliê de Estampas |
+| Oficina dos Pares | O Que Mudou? |
+
+O Ateliê envia uma criação a Retalhos da Vila. As histórias permitem criar um recado no Correio de Figuras no terceiro nível. Os efeitos do quintal são sínteses curtas geradas localmente por Web Audio. A narração das histórias é opcional e depende de uma voz do navegador. As instruções escritas e as pistas visuais permanecem disponíveis sem áudio.
+
+O [plano das 24 atividades](docs/superpowers/plans/2026-12-27-atlas-24.md) reúne as referências do Atlas, as mecânicas, a progressão e os critérios de teste. O tabuleiro de cada atividade usa HTML e ilustrações SVG sobre o cenário 3D. Da Horta à Cesta também usa imagens fotorrealistas geradas para o jogo e incorporadas como WebP.
 
 ### Organizar os jogos
 
 1. Na sala, toque em pausa no tapete. No jardim, use a pausa do canto superior direito. Escolha **Organizar jogos · Adultos**.
 2. Selecione quem sai e quem entra na sala e toque em **Trocar**. O jogo que saiu passa para a posição ocupada pelo outro na estante.
-3. Para um jogo de outro site, digite o título e um endereço HTTPS de confiança. Toque em **Adicionar**. Ao preencher as duas primeiras estantes, o próximo cadastro cria outra automaticamente. As setas da visão geral percorrem pares de estantes. Para remover um link que esteja na sala, mova-o primeiro para o jardim.
+3. Para um jogo de outro site, digite o título e um endereço HTTPS de confiança. Toque em **Adicionar**. Ao preencher a última estante, o próximo cadastro cria outra automaticamente. As setas da visão geral percorrem pares de estantes. Para remover um link que esteja na sala, mova-o primeiro para o jardim.
 4. Use **Desfazer** para reverter a última ação ou **Cancelar** para descartar todas as mudanças da edição. **Salvar alterações** guarda a seleção e os links neste navegador, na chave local `evolui-acervo-v1`. Limpar os dados do site apaga essa configuração.
 
 Os cartões com globo apresentam o domínio de destino. A opção inicial é **Ficar aqui**. **Abrir o site** usa outra aba. A confirmação é um aviso, sem senha ou verificação de idade. O adulto deve conferir o conteúdo antes do cadastro. A escola não controla o que acontece em sites externos. Nenhum endereço externo vem pré-cadastrado.
@@ -83,22 +106,26 @@ npm ci
 npm run dev
 ```
 
-A compilação gera a pasta estática `dist`. Em publicação estática, inclua a licença de Three.js ao distribuir a biblioteca. O comando `npm run portable` gera também um único arquivo `dist/Evolui-3D.html` para uso local, com a licença incorporada.
+A compilação gera a pasta estática `dist`. Em publicação estática, inclua a licença de Three.js ao distribuir a biblioteca. O comando `npm run portable` gera duas versões independentes para uso local com a licença incorporada. `dist/Evolui-3D.html` começa na sala e `dist/Evolui-Atlas.html` começa nas 24 atividades.
 
 ```sh
 npm test
 npm run build
 npx playwright install chromium
 npm run test:browser
+npm run test:atlas
 npm run test:scene
 npm run test:cycles
 npm run portable
 npm run test:portable
+npm run test:atlas-offline
 ```
 
 Se já houver um Chromium compatível, defina `CHROMIUM_PATH` para indicar o executável. Para salvar as capturas da matriz, use `SHOTS=1` e defina `SMOKE_OUT` com um diretório de saída. As suítes de navegador usam os arquivos da compilação local. A suíte de câmeras controla o tempo de cada quadro para comparar a saída antes e depois da viagem.
 
-- `test:browser` percorre as 24 combinações da sala e os 11 cartões do jardim por toque, verifica acesso pelo brinquedo e pela placa, tamanho e separação dos alvos, ajuda, pausa, tentativas, repetição, retorno e alternativa sem WebGL.
+- `test:browser` percorre as 24 combinações da sala e os 35 cartões do jardim por toque, verifica acesso pelo brinquedo e pela placa, tamanho e separação dos alvos, ajuda, pausa, tentativas, repetição, retorno e alternativa sem WebGL.
+- `test:atlas` joga os três níveis das 24 atividades sem WebGL e cobre os atalhos de modo e as transferências de conteúdo entre jogos.
+- `test:atlas-offline` carrega a versão portátil do Atlas em modo avião, testa os filtros e abre os 72 percursos. Verifica também a pausa, a volta, o reinício e o acesso ao acervo.
 - `test:scene` registra a ida, a demonstração, o encaixe e a volta em três tamanhos de tela. Compara as imagens da sala e testa o cancelamento durante a entrada.
 - `test:cycles` verifica seis entradas no trem, teclado, giro da tela, preservação do foco, toques repetidos, áudio opcional e liberação de recursos observados via WebGL.
 - `test:portable` abre a cópia local com a rede desligada e exercita a sala e a lista.
@@ -108,6 +135,8 @@ A automação verifica interações, estados e enquadramentos. A compreensão se
 ## Organização
 
 A navegação está em `src/school-scene.mjs` e o cenário em `src/room/`. Os módulos em `src/games/` fornecem as regras e a apresentação alternativa. Em `src/play/`, o módulo `stage.mjs` cuida da câmera e do ciclo da partida, `controls.mjs` posiciona os alvos acessíveis sobre os objetos projetados e `guide.mjs` produz os exemplos em miniatura. As peças são modeladas em código e a cena só solicita quadros enquanto há algo a atualizar.
+
+O catálogo do Atlas fica em `src/atlas/catalog.mjs`. A janela em `src/atlas/host.mjs` carrega uma família por vez e encerra os recursos do tabuleiro na troca de nível, no reinício ou na saída. Cada família exporta os jogos por ID. O diretório de temas está em `src/atlas/directory.mjs`.
 
 ### Como incluir uma atividade interna
 
