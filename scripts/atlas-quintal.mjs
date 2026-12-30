@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import {prepare,browser,errors,external,out} from './test-lab.mjs';
+import {prepareAtlas,browser,errors,external,out} from './test-lab.mjs';
 import { change, isChanged, soundRound } from '../src/atlas/quintal/rules.mjs';
 try {
-  const {page}=await prepare({width:390,height:844},true,true);
+  const { page, catalog } = await prepareAtlas({width:390,height:844});
   page.setDefaultTimeout(20000);
   page.on('pageerror',e=>console.error(e));
-  await page.locator('#fallback-list').tap();
+  await page.locator(catalog).tap();
   const dialog=page.locator('.atlas-shell'), control=k=>dialog.locator('[data-act="'+k+'"]');
   const key=k=>dialog.locator('[data-q="'+k+'"]'), hit=k=>key(k).tap();
   const shots=process.env.SHOTS==='1';

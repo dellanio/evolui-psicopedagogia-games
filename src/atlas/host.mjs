@@ -100,7 +100,7 @@ export function playAtlas(initial, settings, save, onTitle, onClose) {
       const mod = await boards['./'+family+'/index.mjs']();
       if (signal.aborted) return;
       feedback('');
-      const result = mod[family][id](board,{
+      const context = {
         id,level,data,signal,settings,
         open: (key,payload) => { if(!signal.aborted) open(key,payload); },
         feedback: text => {
@@ -115,8 +115,19 @@ export function playAtlas(initial, settings, save, onTitle, onClose) {
         },
         hint(fn) { help=fn; control('hint').disabled=false; },
         onPause(fn) { pauseHook=fn; if(paused) fn(true); },
-      });
+      };
+      const result = mod[family][id](board,context);
       if (typeof result==='function') dispose=result;
+      if (!['ninhos','tatu','quitanda'].includes(id)) {
+        try {
+          const { mountVolume } = await import('./volume/stage.mjs');
+          if (!signal.aborted) {
+            const freeze = mountVolume(board,context);
+            const pauseGame = pauseHook;
+            if (freeze) context.onPause(value=>{ pauseGame?.(value); freeze(value); });
+          }
+        } catch (e) { console.warn('Mantendo a versão ilustrada.',e); }
+      }
     } catch(error) {
       if (!signal.aborted) {
         console.error(error);

@@ -42,7 +42,7 @@ function toy(id,above=false) {
     prisma:'<path d="M50 15H74V85H50Z" fill="#5295a6"/>',
     cilindro:'<circle cx="50" cy="50" r="27" fill="#aee1c6"/>'
   };
-  return svg(`<path d="${masks[solids[id][2]]}" stroke="#704530" stroke-width="3" fill="${colors[id]}"/>${detail[id]||''}`);
+  return svg(`<path d="${masks[solids[id][2]]}" stroke="#704530" stroke-width="3" fill="${colors[id]}"/>${detail[id]||''}`,undefined,'data-above="true"');
 }
 const masks = {
   'círculo':'M50 14A36 36 0 1 1 49.99 14Z',
@@ -143,7 +143,7 @@ export function rampa(root,ctx) {
     const strips=history.map(t=>`<div>${toy(t.id)}<span><b>${testName(t.id)}</b><br>${t.outcome?'Rolou':'Parou'} · você escolheu ${t.expected?'rolar':'parar'}</span></div>`).join('');
     paint(
       ask(ctx.level===2?'De que jeito o cilindro rola?':compare?'Compare duas experiências.':'Vai rolar ou parar?')+
-      `<div class="of-ramp">${hill(id,released,animation)}</div>`+
+      `<div class="of-ramp" data-shape="${id}" data-rolled="${released&&rolls[id]}">${hill(id,released,animation)}</div>`+
       row(options.map(item=>key('piece:'+item,toy(item)+names[item],item===id,'of-tile',false,testName(item))).join(''),'of-tray')+
       note(result || 'Escolha a sua previsão para esta rampa aderente.')+
       row(key('guess:roll','Vai rolar',prediction===true)+key('guess:stay','Vai parar',prediction===false)+

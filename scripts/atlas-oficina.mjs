@@ -1,6 +1,6 @@
 // Run after npm run build. TEST_DIST can point to a separate production build.
 import assert from 'node:assert/strict';
-import { prepare, browser, errors, external } from './test-lab.mjs';
+import { prepareAtlas, browser, errors, external } from './test-lab.mjs';
 
 const screens = [{width: 1040,height:800}, {width:320,height:810}, {width:390,height:844}];
 const shadows = [
@@ -10,10 +10,10 @@ const shadows = [
 ];
 
 try {
-  const {page} = await prepare(screens[0],true,true);
+  const { page, catalog } = await prepareAtlas(screens[0]);
   page.setDefaultTimeout(6500);
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.locator('#fallback-list').tap();
+  await page.locator(catalog).tap();
   const dialog = page.locator('.atlas-shell');
   const host = name => dialog.locator('[data-act="'+name+'"]');
   const control = name => dialog.locator('[data-action="'+name+'"]');

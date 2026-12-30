@@ -43,3 +43,7 @@ body:has(.atlas-shell[open]) { overflow: hidden }
 @media (prefers-reduced-motion:reduce) {
   .atlas-shell * {animation:none!important;transition:none!important}
 }
+
+.atlas-body {position:relative;isolation:isolate}
+.atlas-body canvas[data-volume] {position:absolute;pointer-events:none;z-index:3}
+.atlas-board [data-model]{opacity:0!important}

@@ -17,7 +17,8 @@
     "render": "node scripts/render-room.mjs",
     "models": "node scripts/export-toys.mjs",
     "test:cycles": "node scripts/cycles.mjs",
-    "test:pilotos": "node scripts/pilotos.mjs"
+    "test:pilotos": "node scripts/pilotos.mjs",
+    "test:volume": "node scripts/atlas-volume.mjs"
   },
   "dependencies": {
     "three": "0.188.0"

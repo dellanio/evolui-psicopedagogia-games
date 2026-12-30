@@ -1,12 +1,12 @@
 // Run after npm run build. This exercises the production catalog, keyboard,
-// touch, the host and all 21 paths in a browser with WebGL disabled.
+// touch, the host and all 21 paths in a browser with WebGL disabled by default.
 import assert from 'node:assert/strict';
-import { prepare, browser, errors, external } from './test-lab.mjs';
+import { prepareAtlas, browser, errors, external } from './test-lab.mjs';
 
 try {
-  const { page } = await prepare({ width: 390, height: 844 }, true, true);
+  const { page, catalog, volume } = await prepareAtlas({ width: 390, height: 844 });
   page.setDefaultTimeout(6000);
-  await page.locator('#fallback-list').tap();
+  await page.locator(catalog).tap();
   const board = page.locator('.v-vila');
   const key = id => board.locator('[data-do="' + id + '"]');
   // Real taps cover the catalog and the house, keys cover the press. For the
@@ -20,6 +20,7 @@ try {
   const host = id => control(id).click();
   const pressed = id => key(id).getAttribute('aria-pressed');
   async function pauseCheck() {
+    if (volume) await page.locator('canvas[data-ready=true]').waitFor();
     const before = await board.innerHTML();
     await host('pause');
     assert(await control('resume').isVisible());

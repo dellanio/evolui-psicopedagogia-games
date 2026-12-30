@@ -29,7 +29,7 @@ const browser = await chromium.launch(launch);
 const ids = ['jardim', 'pares', 'estacao', 'rotina', 'mercado', 'emocoes', 'voz', 'trilhas'];
 const errors = [],
   external = [];
-async function prepare(viewport, hasTouch = false, noWebGL = false) {
+async function prepare(viewport, hasTouch = false, noWebGL = false, entry = '') {
   const ctx = await browser.newContext({
     viewport,
     deviceScaleFactor: Number(process.env.RENDER_SCALE || 1),
@@ -62,10 +62,22 @@ async function prepare(viewport, hasTouch = false, noWebGL = false) {
       await route.fulfill({ status: 404, body: 'not found' });
     }
   });
-  await page.goto('http://evolui.test/');
+  await page.goto('http://evolui.test/' + entry);
   // Let the real animation frames finish boot before any test takes over the clock.
   await page.locator('#evolui-loading').waitFor({ state: 'hidden', timeout: 35000 });
   await page.locator('#app[aria-busy="false"]').waitFor({ state: 'attached' });
   return { page, ctx };
 }
 export { prepare, out, browser, errors, external, ids };
+
+// Use the same game flows with the accessible catalog or the WebGL Atlas.
+export async function prepareAtlas(viewport) {
+  const volume = process.env.ATLAS_GL === '1';
+  const session = await prepare(viewport, true, !volume, volume ? '#atlas' : '');
+  if (volume) {
+    session.page.on('console', msg => {
+      if (/Ilustração ativa|Mantendo a versão ilustrada/.test(msg.text())) errors.push(msg.text());
+    });
+  }
+  return { ...session, catalog: volume ? '#ad-all' : '#fallback-list', volume };
+}

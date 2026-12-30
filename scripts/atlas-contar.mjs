@@ -1,6 +1,6 @@
-// Build the application first. This route exercises the same catalog and dialogs without a GPU.
+// Build the application first. This route exercises the same catalog and dialogs with or without a GPU.
 import assert from 'node:assert/strict';
-import { browser, prepare, errors, external } from './test-lab.mjs';
+import { browser, prepareAtlas, errors, external } from './test-lab.mjs';
 
 const rounds = {
   ninhos: [3, 3, 3], tatu: [2, 3, 3], correio: [1, 1, 1],
@@ -139,9 +139,9 @@ async function play(page, id, level) {
 
 try {
   for (const width of [320, 1040]) {
-    const { ctx, page } = await prepare({ width, height: 800 }, true, true);
+    const { ctx, page, catalog } = await prepareAtlas({ width, height: 800 });
     page.setDefaultTimeout(12000);
-    await page.locator('#fallback-list').click();
+    await page.locator(catalog).click();
     for (const id of Object.keys(rounds)) {
       for (const level of [1, 2, 3]) await play(page, id, level);
       console.log(`${width} px · ${id} · 3 níveis OK`);

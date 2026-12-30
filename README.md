@@ -33,7 +33,9 @@ Jogo da Memória é um atalho para o nível 2 de Oficina dos Pares. Em Sequênci
 
 ### Brincadeiras do Atlas
 
-O filtro **Pilotos 3D** reúne três atividades nos três níveis. Em **Ninhos de Contar**, toque nas aves para numerá-las. Em **Cadê o Tatu?**, escolha o círculo que corresponde à posição pedida. Em **Caixa da Quitanda**, toque no produto para girar, use a gaveta para pagar e toque no balcão para devolver uma peça. Para devolver uma peça específica, toque nela na área de pagamento.
+As 24 atividades usam Three.js nos três níveis. O filtro **Pilotos 3D** reúne três atividades nos três níveis. Em **Ninhos de Contar**, toque nas aves para numerá-las. Em **Cadê o Tatu?**, escolha o círculo que corresponde à posição pedida. Em **Caixa da Quitanda**, toque no produto para girar, use a gaveta para pagar e toque no balcão para devolver uma peça. Para devolver uma peça específica, toque nela na área de pagamento.
+
+As outras 21 atividades usam os módulos de `src/atlas/volume`. Árvores, brinquedos, instrumentos e peças da rampa são modelos geométricos. Páginas, tecidos e cenas ilustradas usam malhas em relevo com as ilustrações locais como textura. As pistas de texto, os controles, o traço livre e as fotos da horta continuam em 2D.
 
 O palco de Three.js usa câmera ortográfica alinhada aos botões acessíveis. Sem WebGL 2 ou após perda do contexto gráfico, a partida continua com as ilustrações. As animações de toque respeitam os ajustes do jogo e a preferência de movimento reduzido. As cenas são geradas localmente e não baixam modelos.
 
@@ -125,12 +127,14 @@ npm run portable
 npm run test:portable
 npm run test:atlas-offline
 npm run test:pilotos
+npm run test:volume
 ```
 
 Se já houver um Chromium compatível, defina `CHROMIUM_PATH` para indicar o executável. Para salvar as capturas da matriz, use `SHOTS=1` e defina `SMOKE_OUT` com um diretório de saída. As suítes de navegador usam os arquivos da compilação local. A suíte de câmeras controla o tempo de cada quadro para comparar a saída antes e depois da viagem.
 
 - `test:browser` percorre as 24 combinações da sala e os 35 cartões do jardim por toque, verifica acesso pelo brinquedo e pela placa, tamanho e separação dos alvos, ajuda, pausa, tentativas, repetição, retorno e alternativa sem WebGL.
-- `test:atlas` joga os três níveis das 24 atividades sem WebGL e cobre os atalhos de modo e as transferências de conteúdo entre jogos.
+- `test:atlas` joga os três níveis das 24 atividades sem WebGL e cobre os atalhos de modo e as transferências de conteúdo entre jogos. Defina a variável de ambiente `ATLAS_GL=1` para jogar os mesmos percursos com WebGL 2.
+- `test:volume` abre os 72 percursos da versão portátil offline com WebGL 2 em larguras de 900, 390 e 320 px. Confere as cenas, as dicas das 21 novas conversões e o espaço horizontal. Simula perda do contexto gráfico durante uma partida de Correio e testa o envio do bilhete depois da troca para SVG.
 - `test:pilotos` exige Chromium com WebGL 2 e a versão gerada por `npm run portable`. Percorre as 25 rodadas com toque em larguras de 390, 1024 e 320 px. A inspeção em tablet físico continua necessária.
 - `test:atlas-offline` carrega a versão portátil do Atlas em modo avião, testa os filtros e abre os 72 percursos. Verifica também a pausa, a volta, o reinício e o acesso ao acervo.
 - `test:scene` registra a ida, a demonstração, o encaixe e a volta em três tamanhos de tela. Compara as imagens da sala e testa o cancelamento durante a entrada.

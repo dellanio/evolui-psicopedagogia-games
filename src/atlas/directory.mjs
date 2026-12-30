@@ -35,7 +35,7 @@ export function directory(main, launch, all) {
   main.className='atlas-directory';
   main.innerHTML=`<section class="ad-welcome">
     <div><span class="eyebrow">JARDIM DA CIRANDA</span><h1>Vamos brincar?</h1>
-    <p>Escolha uma das 24 brincadeiras do Atlas.</p></div>
+    <p>Escolha uma das 24 brincadeiras do Atlas em 3D.</p></div>
     <div class="ad-tree" aria-hidden="true">${hills}<div>${birdArt(1)}${birdArt(2)}${birdArt(0)}</div>${branch}</div>
   </section>
   <nav class="ad-nav" aria-label="Filtrar por tema">${filters.map((label,i)=>`<button data-topic="${i}" aria-pressed="${i===0}">${label}</button>`).join('')}</nav>
