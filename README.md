@@ -33,6 +33,11 @@ Jogo da Memória é um atalho para o nível 2 de Oficina dos Pares. Em Sequênci
 
 ### Brincadeiras do Atlas
 
+O filtro **Pilotos 3D** reúne três atividades nos três níveis. Em **Ninhos de Contar**, toque nas aves para numerá-las. Em **Cadê o Tatu?**, escolha o círculo que corresponde à posição pedida. Em **Caixa da Quitanda**, toque no produto para girar, use a gaveta para pagar e toque no balcão para devolver uma peça. Para devolver uma peça específica, toque nela na área de pagamento.
+
+O palco de Three.js usa câmera ortográfica alinhada aos botões acessíveis. Sem WebGL 2 ou após perda do contexto gráfico, a partida continua com as ilustrações. As animações de toque respeitam os ajustes do jogo e a preferência de movimento reduzido. As cenas são geradas localmente e não baixam modelos.
+
+
 Na pausa da sala ou do jardim, escolha **Brincadeiras do Atlas**. A lista acessível oferece o mesmo índice, disponível também pelo endereço `/#atlas`. Use os filtros por tema para mostrar parte das 24 fichas. Toque no nome **evolui** para entrar na sala 3D ou use **Ver todo o acervo** para ir à lista completa.
 
 A janela de cada jogo aceita teclado e toque. Os números de 1 a 3 selecionam a dificuldade e recomeçam a atividade. A mão mostra uma dica, a seta circular reinicia a partida e o alto-falante controla o som. Esc alterna a pausa e **Voltar** fecha a janela. A dificuldade escolhida dentro da janela vale para aquela partida. Os registros de desenhos, sentimentos e tentativas não são gravados.
@@ -48,7 +53,7 @@ Há vinte jogos e quatro modos que também podem ser abertos pela pausa de um br
 
 O Ateliê envia uma criação a Retalhos da Vila. As histórias permitem criar um recado no Correio de Figuras no terceiro nível. Os efeitos do quintal são sínteses curtas geradas localmente por Web Audio. A narração das histórias é opcional e depende de uma voz do navegador. As instruções escritas e as pistas visuais permanecem disponíveis sem áudio.
 
-O [plano das 24 atividades](docs/superpowers/plans/2026-12-27-atlas-24.md) reúne as referências do Atlas, as mecânicas, a progressão e os critérios de teste. O tabuleiro de cada atividade usa HTML e ilustrações SVG sobre o cenário 3D. Da Horta à Cesta também usa imagens fotorrealistas geradas para o jogo e incorporadas como WebP.
+O [plano das 24 atividades](docs/superpowers/plans/2026-12-27-atlas-24.md) reúne as referências do Atlas, as mecânicas, a progressão e os critérios de teste. Os tabuleiros mantêm os controles em HTML e uma versão ilustrada em SVG. Da Horta à Cesta também usa imagens fotorrealistas geradas para o jogo e incorporadas como WebP.
 
 ### Organizar os jogos
 
@@ -119,12 +124,14 @@ npm run test:cycles
 npm run portable
 npm run test:portable
 npm run test:atlas-offline
+npm run test:pilotos
 ```
 
 Se já houver um Chromium compatível, defina `CHROMIUM_PATH` para indicar o executável. Para salvar as capturas da matriz, use `SHOTS=1` e defina `SMOKE_OUT` com um diretório de saída. As suítes de navegador usam os arquivos da compilação local. A suíte de câmeras controla o tempo de cada quadro para comparar a saída antes e depois da viagem.
 
 - `test:browser` percorre as 24 combinações da sala e os 35 cartões do jardim por toque, verifica acesso pelo brinquedo e pela placa, tamanho e separação dos alvos, ajuda, pausa, tentativas, repetição, retorno e alternativa sem WebGL.
 - `test:atlas` joga os três níveis das 24 atividades sem WebGL e cobre os atalhos de modo e as transferências de conteúdo entre jogos.
+- `test:pilotos` exige Chromium com WebGL 2 e a versão gerada por `npm run portable`. Percorre as 25 rodadas com toque em larguras de 390, 1024 e 320 px. A inspeção em tablet físico continua necessária.
 - `test:atlas-offline` carrega a versão portátil do Atlas em modo avião, testa os filtros e abre os 72 percursos. Verifica também a pausa, a volta, o reinício e o acesso ao acervo.
 - `test:scene` registra a ida, a demonstração, o encaixe e a volta em três tamanhos de tela. Compara as imagens da sala e testa o cancelamento durante a entrada.
 - `test:cycles` verifica seis entradas no trem, teclado, giro da tela, preservação do foco, toques repetidos, áudio opcional e liberação de recursos observados via WebGL.

@@ -1,6 +1,8 @@
+import { stage } from './palco.mjs';
 // All values interpolated into game markup come from local illustration and level data.
 export function rounds(root, ctx, scenes, draw) {
   let tip;
+  const mount = ['ninhos','tatu','quitanda'].includes(ctx.id) ? stage(ctx) : null;
   ctx.hint(() => tip?.());
   function open(index) {
     let won = false;
@@ -42,6 +44,7 @@ export function rounds(root, ctx, scenes, draw) {
       hint(fn) { tip = fn; },
       say(text) { ctx.feedback(text); },
     });
+    mount?.(board,index);
     if (index > 0) title.focus({ preventScroll: true });
   }
   open(0);

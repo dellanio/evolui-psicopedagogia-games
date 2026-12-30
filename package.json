@@ -16,7 +16,8 @@
     "portable": "node scripts/portable.mjs",
     "render": "node scripts/render-room.mjs",
     "models": "node scripts/export-toys.mjs",
-    "test:cycles": "node scripts/cycles.mjs"
+    "test:cycles": "node scripts/cycles.mjs",
+    "test:pilotos": "node scripts/pilotos.mjs"
   },
   "dependencies": {
     "three": "0.188.0"

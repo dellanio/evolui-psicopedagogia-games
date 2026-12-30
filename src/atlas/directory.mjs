@@ -29,7 +29,7 @@ function sticker(id){
   return drawings[id];
 }
 
-const filters=['Todos','Números','Comunicação','Exploração','Criação','Memória'];
+const filters=['Todos','Números','Comunicação','Exploração','Criação','Memória','Pilotos 3D'];
 const tags = [1,3,2,1,1,1,1,3,3,5,2,3,3,4,3,3,3,2,5,4,3,2,4,5];
 export function directory(main, launch, all) {
   main.className='atlas-directory';
@@ -52,6 +52,6 @@ export function directory(main, launch, all) {
   for(const button of topics)button.onclick=()=>{
     const topic=button.dataset.topic;
     for(const b of topics)b.setAttribute('aria-pressed',String(b===button));
-    for(const b of games)b.hidden=topic!=='0' && topic!==b.dataset.tag;
+    for(const b of games)b.hidden=topic==='6' ? !['ninhos','tatu','quitanda'].includes(b.dataset.game) : topic!=='0' && topic!==b.dataset.tag;
   };
 }

@@ -42,7 +42,8 @@ export function quitanda(root, ctx) {
     let previous;
     title.textContent = item + ' custa ' + price + '. Como você vai pagar?';
     board.innerHTML = `
-      <div class="ct-counter">
+      <div class="ct-counter"><button type="button" class="ct-turn" aria-label="Girar produto">Girar</button>
+        <button type="button" class="ct-refund" aria-label="Devolver uma peça do balcão" hidden></button>
         <div class="ct-awning"></div>
         <div class="ct-price">${svg(produce[item])}<span>Preço <strong>${price}</strong></span></div>
       </div>
@@ -60,6 +61,8 @@ export function quitanda(root, ctx) {
     const tray = board.querySelector('.ct-paid');
     const tokens = [...board.querySelectorAll('[data-token]')];
     const bill = board.querySelector('.ct-total');
+    const refund = board.querySelector('.ct-refund');
+    refund.onclick = () => tray.querySelector('button:last-child')?.click();
     const pieces = payment => payment.flatMap((n,i) => Array(n).fill(i));
     const formula = payment => pieces(payment).map(i => units[i]).join(' + ') + ' = ' + price;
 
@@ -74,6 +77,8 @@ export function quitanda(root, ctx) {
         b.lastElementChild.textContent = '× ' + remaining;
       });
       const list = pieces(paid);
+      refund.hidden = !list.length;
+      refund.disabled = !list.length;
       tray.innerHTML = list.length ? list.map((i,j) =>
         `<button type="button" data-return="${i}" aria-label="Devolver ${piece(i)}. Peça ${j+1}">${token(i)}</button>`).join('')
         : '<span>Toque nas peças acima.</span>';
@@ -112,6 +117,7 @@ export function quitanda(root, ctx) {
       previous = tillState.paid;
       tillState = till(price, stock);
       check.disabled = false;
+      board.querySelector('.ct-turn').disabled = false;
       paint();
       tip.hidden = false;
       tip.textContent = 'Primeiro jeito · ' + formula(previous);
