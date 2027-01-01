@@ -1,55 +1,87 @@
-.atlas-directory {max-width:1240px; padding-block:18px}
-.ad-welcome {display:flex; align-items:center; position:relative; isolation:isolate; background:linear-gradient(110deg,#ffebbc 20%,#dbefdb 62%,#b2e5eb); border-radius:30px; overflow:hidden; padding:26px 4%; min-height:170px; box-shadow:0 4px 0 #d7c9a4}
-.ad-welcome h1 {font-size:clamp(2.1rem,4.3vw,3.8rem); line-height:1.05; font-weight:950; letter-spacing:-.045em; color:#1a5448; margin:7px 0}
-.ad-welcome p {margin:0;font-weight:650;font-size:1.08rem}
-.ad-tree {position:absolute; right:0; width:51%;height:100%;display:grid;place-items:center;z-index:-1}
-.ad-tree>.ct-landscape {width:100%;height:100%;position:absolute;mask-image:linear-gradient(90deg,transparent,#000 42%)}
-.ad-tree div {position:absolute;bottom:16%;height:76%;display:flex;align-items:end;justify-content:center;width:100%}
-.ad-tree .ct-paper {width:27%;max-height:100%;filter:drop-shadow(0 3px 1px #78452e39)}
-.ad-tree .ct-paper:first-child{width:22%;transform:rotate(-7deg)}
-.ad-tree .ct-paper:last-child{width:23%;transform:rotate(8deg)}
-.ad-tree .ct-limb {width:96%;bottom:12%;height:16%;right:0;position:absolute}
-.ad-nav {display:flex;flex-wrap:wrap;gap:9px;padding:22px 0 19px}
-.ad-nav button {min-height:48px;border-radius:28px; background:#fffaf0; border:1px solid #d9ceb2; padding:7px 18px; font-weight:800}
-.ad-nav button[aria-pressed=true]{background:#215e52;color:white;border-color:#215e52}
-.ad-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.ad-grid button {display:flex;align-items:center;text-align:left;gap:12px;padding:12px;background:#fffcf3;border:1px solid #e1d7bd;box-shadow:0 4px 0 #dcccac;border-radius:23px}
-.ad-grid button:hover {border-color:#618f78;box-shadow:0 4px 0 #8cae8e}
-.ad-pic {flex:0 0 29%;border-radius:18px;padding:6px;aspect-ratio:1;display:grid;place-items:center;box-shadow:inset 0 1px 4px #43291813}
-.ad-pic svg {width:100%;display:block;filter:drop-shadow(0 3px 1px #70402927)}
-.ad-copy {display:grid;gap:6px}
-.ad-copy strong {font-weight:900;font-size:1.08rem;color:#184f44;line-height:1.15}
-.ad-copy>span {color:#47675c;font-size:.92rem;line-height:1.3}
-.ad-chevron {margin-left:auto;color:#427e64;font-size:1.65rem;font-weight:900}
-@media (max-width:970px) {
-  .ad-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .ad-welcome>div:first-child {max-width:54%}
-  .ad-nav {gap:6px}
-  .ad-nav button {padding:6px 11px}
+@font-face{font-family:Atlas;src:url('./Baloo2-ExtraBold.ttf');font-weight:800;font-display:swap}
+body:has(.atlas-directory){background:#efe9d9;min-height:100vh}
+body:has(.atlas-directory)::before{content:"";position:fixed;inset:70px 0 0;background:url('./jardim.webp') center top/100% 100% no-repeat;pointer-events:none}
+.topbar:has(+.atlas-directory){background:#fff8eb;box-shadow:0 3px 8px #56442828;padding-block:10px}
+.topbar:has(+.atlas-directory) .brand small{display:none}
+.topbar:has(+.atlas-directory) .brand:after{content:'ATLAS';letter-spacing:3px;font-weight:900;border-left:1px solid #bdaa89;padding-left:18px;margin-left:10px}
+.atlas-directory{position:relative;color:#103a32;--pine:#17493d;--ivory:linear-gradient(150deg,#fffdf4,#f7ead6);--shade:inset 0 2px 3px white,0 3px 1px #c0ab88,0 6px 10px #60482029;display:grid;grid-template-columns:clamp(208px,20vw,290px) minmax(0,1fr);gap:18px;padding:0 2.2% 24px;align-items:start}
+.ad-title,.ad-nav,.ad-grid strong,.ad-size,.ad-pages{font:800 1.2rem/1.15 Atlas,system-ui,sans-serif}
+.ad-title{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:18px;padding-top:14px;position:relative;text-shadow:0 2px 2px white}
+.ad-title h1{font:inherit;font-size:clamp(2rem,3.6vw,3.5rem);letter-spacing:-.03em;margin:0}
+.ad-title div{display:flex;filter:saturate(.52) drop-shadow(0 3px 2px #56442844)}
+.ad-title svg{width:clamp(52px,5.8vw,90px);margin-left:-8px}
+#ad-count{position:absolute;right:0;background:#fff9eadb;padding:7px 14px;border-radius:20px}
+.ad-nav,.ad-grid button,.ad-size,.ad-pages button{border:1px solid #d8c8ab;background:var(--ivory);box-shadow:var(--shade);border-radius:28px}
+.ad-nav{display:grid;align-content:start;grid-auto-rows:minmax(52px,auto);gap:clamp(9px,1.5vh,18px);padding:clamp(12px,1.3vw,22px);align-self:stretch;font-size:clamp(1rem,1.55vw,1.45rem)}
+.ad-nav strong{letter-spacing:.14em;text-transform:uppercase;font-size:.86em;padding:10px 12px}
+.ad-nav button,.ad-size button{background:transparent;border-radius:18px}
+.ad-nav button{display:flex;align-items:center;gap:10px;text-align:left;padding:8px}
+.ad-nav span{font:1.3em 'Segoe UI Emoji',sans-serif;width:1.25em;text-align:center;filter:saturate(.55)}
+.atlas-directory [aria-pressed=true],.ad-pages button:enabled,.ad-go{background:var(--pine);color:white;box-shadow:inset 0 2px 4px #ffffff36,0 2px #092f27}
+.ad-grid{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.ad-grid button{display:grid;grid-template-columns:1fr auto;align-content:start;text-align:left;padding:9px 9px 15px;align-items:center;row-gap:6px;min-width:0}
+.ad-pic{grid-column:1/-1;width:100%;aspect-ratio:2;clip-path:inset(1% round 19px);overflow:hidden;position:relative}
+.ad-image{position:absolute;inset:0;background-size:300% 400%}
+.sheet-0{background-image:url('./capas-0.webp')}
+.sheet-1{background-image:url('./capas-1.webp')}
+.ad-grid strong{padding-left:9px;font-size:clamp(1.12rem,1.76vw,1.6rem);letter-spacing:-.02em}
+.ad-go{display:grid;place-items:center;border-radius:50%;width:38px;height:38px;margin-right:7px}
+.ad-goal{grid-column:1/-1;padding:0 9px;color:#262e28;font-size:clamp(1rem,1.22vw,1.16rem);line-height:1.3;font-weight:500}
+.ad-size,.ad-pages{display:flex;align-items:center;justify-content:center;align-self:center;justify-self:center}
+.ad-size{padding:4px}
+.ad-size button{min-width:54px;border-radius:28px}
+.ad-pages{gap:20px}
+.ad-pages button{width:66px;font:700 26px system-ui}
+#ad-all{grid-column:1/-1;justify-self:center}
+.atlas-directory button:hover:enabled{outline:2px solid #577360}
+@media(max-width:1050px){
+.atlas-directory{grid-template-columns:1fr;gap:14px}
+.ad-title{justify-content:center;padding-right:140px}
+.ad-title h1{background:#fff9eae8;padding:6px 12px;border-radius:20px}
+#ad-count{font-size:1rem}
+@media(max-width:850px){.ad-title div{display:none}}
+.ad-nav{display:flex;flex-wrap:wrap;justify-content:center;padding:7px;gap:4px;font-size:1rem}
+.ad-nav strong,.ad-nav span{display:none}
+.ad-grid{gap:12px}
+.ad-size,.ad-pages{grid-area:4/1}
+.ad-size{justify-self:start}
 }
-@media (max-width:660px) {
-  .ad-grid {grid-template-columns:1fr;gap:12px}
-  .ad-welcome {padding:16px;min-height:142px}
-  .ad-welcome h1 {font-size:1.75rem}
-  .ad-welcome .eyebrow {font-size:.68rem;letter-spacing:.7px}
-  .ad-welcome p {font-size:.9rem;line-height:1.25}
-  .ad-tree {width:48%}
-  .ad-tree div {height:90%;bottom:24%}
-  .ad-tree .ct-paper,.ad-tree .ct-paper:first-child {width:43%}
-  .ad-tree .ct-paper:last-child {display:none}
-  .ad-tree .ct-limb {bottom:20%;height:10%}
-  .ad-nav {padding:15px 0;display:grid;grid-template-columns:.84fr 1fr 1.34fr}
-  .ad-nav button {font-size:.88rem;padding:5px 3px}
-  .ad-grid button {padding:10px;gap:10px}
-  .ad-pic {flex-basis:78px}
-  .ad-copy strong {font-size:1.02rem}
-  .ad-copy>span {font-size:.9rem}
+@media(max-width:850px){.ad-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ad-pages{justify-self:end}}
+@media(max-width:660px), (max-height:500px) and (max-width:960px){
+.topbar:has(+.atlas-directory){flex-direction:row;align-items:center;gap:6px;padding:7px 10px;flex-wrap:wrap}
+.topbar:has(+.atlas-directory) .brand{align-self:center;gap:5px}
+.topbar:has(+.atlas-directory) .brand:after,.topbar:has(+.atlas-directory) .brand-icon{display:none}
+.topbar:has(+.atlas-directory) .brand strong{font-size:25px}
+.topbar:has(+.atlas-directory) .topbar-tools{width:auto;flex:1;flex-wrap:nowrap;gap:6px}
+.topbar:has(+.atlas-directory) .level-control{font-size:0;gap:0}
+.topbar:has(+.atlas-directory) :is(select,.quiet-button){font-size:14px;padding:5px;min-height:48px}
+.atlas-directory{padding:0 10px 20px;gap:12px}
+.ad-title{padding:14px 0 0;justify-content:center;gap:9px}
+.ad-title h1{font-size:clamp(1.45rem,6vw,2rem);background:none;padding:0}
+.ad-title svg{width:36px}
+#ad-count{position:static;font-size:14px;padding:4px 7px;white-space:nowrap}
+.ad-title div{display:none}
+body:has(.atlas-directory)::before{inset:0;background-size:cover;background-position:center top}
+.topbar:has(+.atlas-directory) .topbar-tools{justify-content:flex-end}
+.ad-image{inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);height:100%;min-width:100%;aspect-ratio:2}
+.ad-pic{container-type:size}
+@supports(width:1cqw){.ad-pic .ad-image{height:max(100cqh,50cqw)}}
+.ad-nav{border-radius:20px;flex-wrap:wrap;justify-content:center;min-width:0;padding:5px}
+.ad-nav button{white-space:nowrap;flex:auto;border-radius:15px;justify-content:center;font-size:14px;padding:3px 6px;min-height:44px}
+.ad-grid{grid-template-columns:minmax(0,1fr)}
+.ad-grid button{grid-template-columns:33% 1fr 30px;row-gap:3px;padding:8px;border-radius:21px}
+.ad-pic{grid-column:1;grid-row:1/3;aspect-ratio:auto;height:100%;min-height:90px;clip-path:inset(1% round 14px)}
+.ad-grid strong{font-size:1.1rem}
+.ad-goal{grid-column:2/4;font-size:.94rem;padding-right:3px}
+.ad-go{width:30px;height:30px;font-size:13px}
+.ad-size button{min-width:44px;padding:0}
+.ad-pages{gap:7px;font-size:1rem}
+.ad-pages button{width:48px}
 }
-@media (max-width:560px) {
-  .topbar:has(+.atlas-directory) {flex-direction:row;align-items:center;padding:10px;gap:5px}
-  .topbar:has(+.atlas-directory) .brand small,
-  .topbar:has(+.atlas-directory) .level-control {display:none}
-  .topbar:has(+.atlas-directory) .quiet-button {font-size:14px}
-  .topbar:has(+.atlas-directory) .brand {align-self:center}
-  .atlas-directory {padding-top:12px}
+@media(max-width:365px){.ad-pages{grid-row:4;justify-self:center}.ad-size{grid-row:5;justify-self:center}.ad-title h1{font-size:1.22rem}}
+
+@media(min-width:661px) and (max-width:960px) and (max-height:500px){
+  .ad-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ad-title{padding-top:0}
+  .atlas-directory{gap:8px}
 }

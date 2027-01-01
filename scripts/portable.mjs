@@ -23,8 +23,9 @@ const css = files
 if (scripts.length !== 1 || !css || files.length !== 2)
   throw Error('Não foi possível incorporar todos os recursos.');
 const license = await readFile('node_modules/three/LICENSE', 'utf8');
+const fontLicense = await readFile('public/Baloo2-OFL.txt', 'utf8');
 const html = (await readFile('index.html', 'utf8'))
-  .replace('</head>', () => '<style>' + css + '</style>\n<!-- Three.js\n' + license + '-->\n</head>')
+  .replace('</head>', () => '<style>' + css + '</style>\n<!-- Three.js\n' + license + '\nBaloo 2\n' + fontLicense + '-->\n</head>')
   .replace(
     /<script[^>]+src="[^"]*main.mjs"[^>]*><\/script>/,
     () => '<script>' + scripts[0].code.replace(/<\/script/gi, '<\\/script') + '</script>',
