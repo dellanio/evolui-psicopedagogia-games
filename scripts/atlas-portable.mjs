@@ -19,7 +19,26 @@ try {
   await page.locator('.ad-grid').waitFor();
   if(shots) await mkdir(out,{recursive:true});
   const cards=page.locator('.ad-grid button:visible');
-  assert.equal(await cards.count(),24);
+  assert.equal(await cards.count(),3);
+  const next=page.locator('#ad-next');
+  const ids=()=>cards.evaluateAll(buttons=>buttons.map(b=>b.dataset.game));
+  const list=async()=>{
+    const result=await ids();
+    while(await next.isEnabled()){
+      assert(result.length<atlas.length);
+      await next.tap();
+      result.push(...await ids());
+    }
+    return result;
+  };
+  for(const size of [12,6,3]){
+    await page.locator('[data-size="'+size+'"]').tap();
+    assert.equal(await cards.count(),size);
+    assert.deepEqual(await list(),atlas.map(g=>g.id));
+    await page.locator('#ad-prev').tap();
+    assert.equal((await ids())[0],atlas[24-size*2].id);
+  }
+  await page.locator('[data-topic="0"]').tap();
   for (const width of [320,390,1100]) {
     await page.setViewportSize({width,height:844});
     if(shots)await page.screenshot({path:out+'/atlas-'+width+'.png'});
@@ -28,13 +47,14 @@ try {
   const themed=[];
   for (let i=1;i<=5;i++) {
     await page.locator('[data-topic="'+i+'"]').tap();
-    themed.push(...await cards.evaluateAll(buttons=>buttons.map(b=>b.dataset.game)));
+    themed.push(...await list());
   }
   assert.deepEqual(themed.sort(),atlas.map(g=>g.id).sort());
   await page.locator('[data-topic="0"]').tap();
   await page.setViewportSize({width:360,height:740});
   const shell=page.locator('dialog.atlas-shell');
-  for (const {id} of atlas){
+  for (const [index,{id}] of atlas.entries()){
+    if(index && index%3===0) await next.tap();
     await page.locator('[data-game="'+id+'"]').tap();
     for (const n of [1,2,3]){
       await shell.locator('[data-level="'+n+'"]').tap();

@@ -953,3 +953,38 @@ body.immersive #world canvas:focus-visible {
     right: 8px;
   }
 }
+
+/* The room navigation becomes inert during play and in the garden. */
+#room-atlas {
+  position: absolute;
+  inset-block-start: max(16px, env(safe-area-inset-top));
+  inset-inline-end: max(18px, env(safe-area-inset-right));
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 21px;
+  background: linear-gradient(#fffdf4, #f5e6ce);
+  color: #13473c;
+  font: 900 20px/1.2 'Trebuchet MS', sans-serif;
+  border: 2px solid #fff9e8;
+  border-radius: 24px;
+  box-shadow: 0 3px #b48b5b, 0 5px 12px #33261442;
+}
+.accessible-controls[inert] #room-atlas,
+.immersive-room:has(.toy-controls) #room-atlas { display: none; }
+body:not(.immersive) #room-atlas {
+  position: relative;
+  inset: auto;
+  display: flex;
+  margin: 14px auto;
+}
+@media (max-width: 660px), (max-height: 500px) {
+  #room-atlas {
+    padding: 8px 15px;
+    font-size: 17px;
+    gap: 7px;
+    inset-block-start: max(10px, env(safe-area-inset-top));
+    inset-inline-end: max(12px, env(safe-area-inset-right));
+  }
+}

@@ -21,6 +21,10 @@ try {
   await page.goto(pathToFileURL(resolve("dist/Evolui-Atlas.html")).href);
   for (const { id } of atlas) {
     if (process.env.ONLY && !process.env.ONLY.split(",").includes(id)) continue;
+    while (!(await q('[data-game="'+id+'"]').count())) {
+      assert(await q('#ad-next').isEnabled(),id);
+      await q('#ad-next').tap();
+    }
     await q('[data-game="' + id + '"]').tap();
     for (const level of process.env.FIRST ? [1] : [1, 2, 3]) {
       await page.setViewportSize({

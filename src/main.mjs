@@ -141,8 +141,9 @@ async function showHome(token, load) {
     app.innerHTML = header() + '<main id="main"></main>';
     wireHeader();
     directory(byId('main'), launchAtlas, () => switchView('list'));
+    byId('home').setAttribute('aria-label','Voltar para a sala 3D');
     window.scrollTo(0,0);
-    return;
+    return byId('home');
   }
   if (view === 'list') {
     app.innerHTML =
@@ -163,18 +164,25 @@ async function showHome(token, load) {
     if (scene.outdoors()) titleTab('Jardim da Ciranda');
     return returnControl?.isConnected ? returnControl : byId('world').querySelector('canvas');
   }
-  // Na entrada a cena ocupa toda a tela. Apenas controles de acesso por
-  // tecnologias assistivas entram na árvore de acessibilidade; ficam visíveis
-  // quando focados por teclado, nunca cobrem o cenário por padrão.
   app.innerHTML = `<main id="main" class="immersive-room" aria-label="Sala circular da Evolui">
     <div id="world" role="region" aria-label="Sala de aula 3D navegável. Deslize o dedo para olhar. Toque no chão para andar e nos objetos para brincar."></div>
     <nav class="accessible-controls" aria-label="Alternativas acessíveis para navegar na escola">
+      <button id="room-atlas" aria-label="Abrir Atlas de brincadeiras">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+          <rect x="2" y="2" width="9" height="9" rx="2"/><rect x="13" y="2" width="9" height="9" rx="2"/>
+          <rect x="2" y="13" width="9" height="9" rx="2"/><rect x="13" y="13" width="9" height="9" rx="2"/>
+        </svg>Atlas
+      </button>
       <button id="pause-room" class="accessible-only">Pausar e ajustar a sala</button><button id="list-tab" class="accessible-only">Lista de jogos (modo acessível)</button>
       <button id="reset-camera" class="accessible-only">Voltar ao início</button>
       ${['forward', 'back', 'left', 'right', 'turnLeft', 'turnRight'].map((direction, i) => `<button class="accessible-only" data-move="${direction}">${['Andar para frente', 'Andar para trás', 'Andar à esquerda', 'Andar à direita', 'Girar à esquerda', 'Girar à direita'][i]}</button>`).join('')}
       <button id="outdoor-tab" class="accessible-only">Abrir o Jardim da Ciranda</button>
       ${shelves.room.map((g) => `<button class="accessible-only" data-game="${g.id}">Abrir ${escapeText(g.title)}</button>`).join('')}
     </nav></main>`;
+  byId('room-atlas').onclick = (event) => {
+    returnControl = event.currentTarget;
+    switchView('atlas');
+  };
   byId('outdoor-tab').onclick = () => scene?.garden();
   byId('pause-room').onclick = () => openPanel();
   byId('list-tab').addEventListener('click', () => switchView('list'));
