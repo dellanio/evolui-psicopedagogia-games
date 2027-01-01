@@ -3,7 +3,7 @@ body:has(.atlas-directory){background:#efe9d9;min-height:100vh}
 body:has(.atlas-directory)::before{content:"";position:fixed;inset:70px 0 0;background:url('./jardim.webp') center top/100% 100% no-repeat;pointer-events:none}
 .topbar:has(+.atlas-directory){background:#fff8eb;box-shadow:0 3px 8px #56442828;padding-block:10px}
 .topbar:has(+.atlas-directory) .brand small{display:none}
-.topbar:has(+.atlas-directory) .brand:after{content:'ATLAS';letter-spacing:3px;font-weight:900;border-left:1px solid #bdaa89;padding-left:18px;margin-left:10px}
+.topbar:has(+.atlas-directory) .brand:after{content:'PAINEL';letter-spacing:3px;font-weight:900;border-left:1px solid #bdaa89;padding-left:18px;margin-left:10px}
 .atlas-directory{position:relative;color:#103a32;--pine:#17493d;--ivory:linear-gradient(150deg,#fffdf4,#f7ead6);--shade:inset 0 2px 3px white,0 3px 1px #c0ab88,0 6px 10px #60482029;display:grid;grid-template-columns:clamp(208px,20vw,290px) minmax(0,1fr);gap:18px;padding:0 2.2% 24px;align-items:start}
 .ad-title,.ad-nav,.ad-grid strong,.ad-size,.ad-pages{font:800 1.2rem/1.15 Atlas,system-ui,sans-serif}
 .ad-title{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:18px;padding-top:14px;position:relative;text-shadow:0 2px 2px white}

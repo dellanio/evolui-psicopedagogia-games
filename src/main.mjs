@@ -36,7 +36,7 @@ let settings = roomSettings(saved ?? { motion: true, animate: true }),
   scene = null,
   disposeGame = null,
   revision = 0,
-  view = location.hash === '#atlas' || document.body.dataset.start === 'atlas' ? 'atlas' : 'room',
+  view = ['#painel', '#atlas'].includes(location.hash) || document.body.dataset.start === 'atlas' ? 'atlas' : 'room',
   paused = false;
 const byId = (id) => document.getElementById(id);
 function save() {
@@ -137,7 +137,7 @@ async function showHome(token, load) {
       return focus;
     }
     if (token !== revision) return;
-    titleTab('Brincadeiras do Atlas');
+    titleTab('Painel');
     app.innerHTML = header() + '<main id="main"></main>';
     wireHeader();
     directory(byId('main'), launchAtlas, () => switchView('list'));
@@ -148,7 +148,7 @@ async function showHome(token, load) {
   if (view === 'list') {
     app.innerHTML =
       header() +
-      `<main id="main"><section class="welcome"><div><span class="eyebrow">MODO ALTERNATIVO</span><h1>O que vamos brincar?</h1><p>Escolha a atividade, no seu ritmo.</p></div><button class="quiet-button" id="atlas-tab">24 brincadeiras do Atlas</button><button id="room-tab" class="primary">← Voltar à sala 3D</button></section><section class="list-section"><h2>Sala</h2>${catalog(shelves.room)}<h2>Jardim da Ciranda</h2>${catalog(shelves.garden)}</section><footer><span>✿ evolui.</span><p>Jogos de aprendizagem e diversão. Não substituem acompanhamento profissional.</p></footer></main>`;
+      `<main id="main"><section class="welcome"><div><span class="eyebrow">MODO ALTERNATIVO</span><h1>O que vamos brincar?</h1><p>Escolha a atividade, no seu ritmo.</p></div><button class="quiet-button" id="atlas-tab">Painel de brincadeiras</button><button id="room-tab" class="primary">← Voltar à sala 3D</button></section><section class="list-section"><h2>Sala</h2>${catalog(shelves.room)}<h2>Jardim da Ciranda</h2>${catalog(shelves.garden)}</section><footer><span>✿ evolui.</span><p>Jogos de aprendizagem e diversão. Não substituem acompanhamento profissional.</p></footer></main>`;
     wireHeader();
     byId('atlas-tab').onclick = () => switchView('atlas');
     byId('room-tab').addEventListener('click', () => switchView('room'));
@@ -167,11 +167,11 @@ async function showHome(token, load) {
   app.innerHTML = `<main id="main" class="immersive-room" aria-label="Sala circular da Evolui">
     <div id="world" role="region" aria-label="Sala de aula 3D navegável. Deslize o dedo para olhar. Toque no chão para andar e nos objetos para brincar."></div>
     <nav class="accessible-controls" aria-label="Alternativas acessíveis para navegar na escola">
-      <button id="room-atlas" aria-label="Abrir Atlas de brincadeiras">
+      <button id="room-atlas" aria-label="Abrir Painel de brincadeiras">
         <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
           <rect x="2" y="2" width="9" height="9" rx="2"/><rect x="13" y="2" width="9" height="9" rx="2"/>
           <rect x="2" y="13" width="9" height="9" rx="2"/><rect x="13" y="13" width="9" height="9" rx="2"/>
-        </svg>Atlas
+        </svg>Painel
       </button>
       <button id="pause-room" class="accessible-only">Pausar e ajustar a sala</button><button id="list-tab" class="accessible-only">Lista de jogos (modo acessível)</button>
       <button id="reset-camera" class="accessible-only">Voltar ao início</button>
@@ -352,7 +352,7 @@ function openPanel(reason = 'pause') {
       <button class="primary" id="resume-game" autofocus>${symbol('resume')}Continuar</button>
       ${variant ? '<button class="quiet-button" id="open-variant">' + variant.title + '</button>' : ''}
       ${room && !outside ? '<button class="quiet-button" id="open-garden">Jardim da Ciranda</button>' : ''}
-      ${room ? '<button class="quiet-button" id="atlas-page">Brincadeiras do Atlas</button><button class="quiet-button" id="entry">Voltar à entrada</button><button class="quiet-button" id="direct">' + symbol('list') + 'Ver todos os jogos</button>' : ''}
+      ${room ? '<button class="quiet-button" id="atlas-page">Painel</button><button class="quiet-button" id="entry">Voltar à entrada</button><button class="quiet-button" id="direct">' + symbol('list') + 'Ver todos os jogos</button>' : ''}
       ${active || playing ? '<button class="quiet-button" id="back-to-room">' + symbol('house') + (outside && playing ? 'Voltar ao jardim' : 'Voltar à sala') + '</button>' : ''}
       ${!active && !playing ? '<button class="quiet-button" id="organize">Organizar jogos · Adultos</button>' : ''}
     </div>
