@@ -3,6 +3,14 @@ import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
 try {
+  for (const hash of ['#painel', '#atlas']) {
+    const direct = await browser.newPage();
+    await direct.goto(pathToFileURL('dist/Evolui-3D.html').href + hash);
+    await direct.locator('.ad-grid').waitFor();
+    assert.match(await direct.title(), /Painel/);
+    assert.equal(await direct.locator('#world canvas').count(), 0);
+    await direct.close();
+  }
   for(const [width,height] of [[1360,850],[390,844],[844,390]]){
     const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'});
     const errors=[];
@@ -12,6 +20,7 @@ try {
     await p.locator('#world canvas').waitFor();
     await p.locator('#evolui-loading').waitFor({state:'hidden'});
     await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    assert.equal((await button.innerText()).trim(), 'Painel');
     const box=await button.boundingBox();
     assert(box && box.height>=48 && box.x+box.width<=width);
     if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/sala-'+width+'.png'});

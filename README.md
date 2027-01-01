@@ -31,7 +31,7 @@ O jardim tem 35 cartões em seis estantes, organizadas em três pares. Na horizo
 
 Jogo da Memória é um atalho para o nível 2 de Oficina dos Pares. Em Sequência Musical, as flores mostram a ordem mesmo com o som desligado. Meu Dia usa uma rotina de exemplo. É possível marcar ou desmarcar uma etapa durante a atividade. Como Estou aceita mais de um sentimento. Respira Comigo inclui uma opção de silêncio. Minhas Frases combina até três figuras e deixa a criança escolher quando falar. Os pedidos rápidos continuam em Minha Voz na sala.
 
-### Brincadeiras do Atlas
+### Painel de brincadeiras
 
 As 24 atividades usam Three.js nos três níveis. O filtro **Pilotos 3D** reúne três atividades nos três níveis. Em **Ninhos de Contar**, toque nas aves para numerá-las. Em **Cadê o Tatu?**, escolha o círculo que corresponde à posição pedida. Em **Caixa da Quitanda**, toque no produto para girar, use a gaveta para pagar e toque no balcão para devolver uma peça. Para devolver uma peça específica, toque nela na área de pagamento.
 
@@ -40,7 +40,7 @@ As outras 21 atividades usam os módulos de `src/atlas/volume`. Árvores, brinqu
 O palco de Three.js usa câmera ortográfica alinhada aos botões acessíveis. Sem WebGL 2 ou após perda do contexto gráfico, a partida continua com as ilustrações. As animações de toque respeitam os ajustes do jogo e a preferência de movimento reduzido. As cenas são geradas localmente e não baixam modelos.
 
 
-Na pausa da sala ou do jardim, escolha **Brincadeiras do Atlas**. A lista acessível oferece o mesmo índice, disponível também pelo endereço `/#atlas`. Use os filtros por tema para mostrar parte das 24 fichas. Toque no nome **evolui** para entrar na sala 3D ou use **Ver todo o acervo** para ir à lista completa.
+Toque em **Painel** na sala 3D ou no menu de pausa. O link direto é `/#painel` (na vitrine, `/evolui/#painel`). O endereço anterior `/#atlas` continua funcionando. Use os filtros por tema para mostrar parte das 24 fichas. Toque no nome **evolui** para entrar na sala 3D ou use **Ver todo o acervo** para ir à lista completa.
 
 A janela de cada jogo aceita teclado e toque. Os números de 1 a 3 selecionam a dificuldade e recomeçam a atividade. A mão mostra uma dica, a seta circular reinicia a partida e o alto-falante controla o som. Esc alterna a pausa e **Voltar** fecha a janela. A dificuldade escolhida dentro da janela vale para aquela partida. Os registros de desenhos, sentimentos e tentativas não são gravados.
 
