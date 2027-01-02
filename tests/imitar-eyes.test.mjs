@@ -77,3 +77,8 @@ test('Em cada gesto os olhos começam e terminam abertos, e fecham por completo 
   assert.equal(eyelid(0.5).raised, 1);
   assert.equal(eyelid(1).raised, 0);
 });
+
+test('O modelo usa caminho relativo, pois o site publica o jogo em uma subpasta', () => {
+  const source = readFileSync(new URL('../src/imitar/dinosaur.mjs', import.meta.url), 'utf8');
+  assert.match(source, /loadAsync\('\.\/imitar\/pelucia\.glb'\)/);
+});

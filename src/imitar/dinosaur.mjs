@@ -52,7 +52,7 @@ function shadow(scene, toy) {
 
 export async function dinosaur(stage) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const { scene: toy, animations } = await loader.loadAsync('/imitar/pelucia.glb');
+  const { scene: toy, animations } = await loader.loadAsync('./imitar/pelucia.glb');
   // The eye tracks keep the beads sunk in the face for much of each clip. The
   // face's own Blink track has the right timing, so the eyes follow it instead.
   for (const clip of animations) {
