@@ -10,11 +10,15 @@ export function rememberVoice(value) {
   try { globalThis.localStorage?.setItem('evolui-voice', value ? 'on' : 'off'); } catch {}
 }
 
-let current;
+let current, narration;
+export function onNarration(listener) {
+  narration = listener;
+}
 export function stopSpeech() {
   const pending = current;
   current = null;
   if (pending) {
+    narration?.(false);
     clearTimeout(pending.timer);
     try { pending.synth.cancel(); } catch {}
   }
@@ -50,6 +54,7 @@ export function speak(phrase, unavailable, host = globalThis) {
     line.onstart = () => clearTimeout(request.timer);
     // Some browsers report no voices and never fire either event.
     request.timer = setTimeout(() => end(true), 4000);
+    narration?.(true);
     synth.speak(line);
   } catch {
     end(true);
