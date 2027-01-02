@@ -28,7 +28,7 @@ moldura.contentWindow.postMessage(abertura, '*', [canal.port2]);
   "partida": "3f0f6c1e-7a52-4c8e-9a55-0b1d8c2e7f10",
   "jogo": "pares",
   "nivel": 1,
-  "ajustes": { "som": false, "musica": false, "movimento": false, "voz": false, "travarNivel": true }
+  "ajustes": { "som": false, "musica": false, "movimento": true, "voz": false, "travarNivel": true }
 }
 ```
 
@@ -55,7 +55,7 @@ moldura.contentWindow.postMessage(abertura, '*');
 {
   "jogo": "estacao",
   "nivel": 2,
-  "ajustes": { "som": false, "musica": false, "movimento": false, "voz": false, "travarNivel": true }
+  "ajustes": { "som": false, "musica": false, "movimento": true, "voz": false, "travarNivel": true }
 }
 ```
 
@@ -113,7 +113,7 @@ Chega pelo canal logo depois do `fim`.
   "versaoDoJogo": "0.3.0",
   "versaoDoConteudo": "pares-1",
   "caminho": "cena",
-  "ajustes": { "som": false, "musica": false, "movimento": false, "voz": false, "travarNivel": true },
+  "ajustes": { "som": false, "musica": false, "movimento": true, "voz": false, "travarNivel": true },
   "tempoTotalMs": 95000,
   "tempoPausadoMs": 20000,
   "comoTerminou": "completa",
@@ -124,6 +124,33 @@ Chega pelo canal logo depois do `fim`.
   "ajudas": { "pedidas": 0, "automaticas": 2 }
 }
 ```
+
+Na Estação, nível 2, com um erro só de cor na primeira peça e ajuda pedida antes da terceira:
+
+```json
+{
+  "formato": 1,
+  "partida": "3f0f6c1e-7a52-4c8e-9a55-0b1d8c2e7f10",
+  "jogo": "estacao",
+  "nivel": 2,
+  "versaoDoJogo": "0.3.0",
+  "versaoDoConteudo": "estacao-1",
+  "caminho": "cena",
+  "ajustes": { "som": false, "musica": false, "movimento": true, "voz": false, "travarNivel": true },
+  "tempoTotalMs": 21800,
+  "tempoPausadoMs": 0,
+  "comoTerminou": "completa",
+  "alvos": [
+    { "alvo": "piece-0", "tentativas": 2, "encaixou": true, "ajudaAntes": "automatica", "respostaMs": [3800, 2400], "tiposDeErro": ["indefinido"] },
+    { "alvo": "piece-1", "tentativas": 1, "encaixou": true, "ajudaAntes": "automatica", "respostaMs": [2900], "tiposDeErro": [] },
+    { "alvo": "piece-2", "tentativas": 1, "encaixou": true, "ajudaAntes": "pedida", "respostaMs": [null], "tiposDeErro": [] },
+    { "alvo": "piece-3", "tentativas": 1, "encaixou": true, "ajudaAntes": "pedida", "respostaMs": [2500], "tiposDeErro": [] }
+  ],
+  "ajudas": { "pedidas": 1, "automaticas": 2 }
+}
+```
+
+Os números são fictícios. Com `movimento: true`, o exemplo animado terminou antes dos toques e não apagou o tempo.
 
 - `respostaMs` tem um valor por tentativa, inclusive os nulos. `tiposDeErro` tem um por tentativa que não encaixou. Os dois na ordem em que aconteceram.
 - `ajudaAntes` diz se já tinha aparecido ajuda na partida antes da última tentativa daquele alvo. Se houve das duas, vale `pedida`.

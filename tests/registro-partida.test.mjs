@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { start } from '../src/play/rules.mjs';
 import { lerToque } from '../src/registro/regras.mjs';
 import { criarPartida, limites } from '../src/registro/partida.mjs';
 
-const ajustes = { som: false, musica: false, movimento: false, voz: false, travarNivel: true };
+const ajustes = { som: false, musica: false, movimento: true, voz: false, travarNivel: true };
 const id = '3f0f6c1e-7a52-4c8e-9a55-0b1d8c2e7f10';
 function abrir(jogo = 'pares', nivel = 1, mesa = start(jogo, nivel)) {
   let hora = 1000;
@@ -21,6 +22,8 @@ function abrir(jogo = 'pares', nivel = 1, mesa = start(jogo, nivel)) {
   const jogadas = () => saida.filter((m) => m.tipo === 'jogada');
   return { partida, mesa, saida, passa, tipos, jogadas };
 }
+const contrato = readFileSync(new URL('../docs/registro-de-partidas.md', import.meta.url), 'utf8');
+const resumosDoContrato = [...contrato.matchAll(/```json\n([^`]+)```/g)].map(([, texto]) => JSON.parse(texto)).filter((r) => r.alvos);
 const com = (mesa, ...selected) => ({ ...mesa, selected });
 
 test('o exemplo do contrato sai com os mesmos campos e valores', () => {
@@ -51,11 +54,36 @@ test('o exemplo do contrato sai com os mesmos campos e valores', () => {
     ],
     ajudas: { pedidas: 0, automaticas: 2 },
   });
+  assert.deepEqual(saida.at(-1), resumosDoContrato.find((r) => r.jogo === 'pares'));
   const eventos = saida.slice(0, -1);
   assert.deepEqual(eventos.map((e) => e.n), eventos.map((_, i) => i + 1));
   assert.deepEqual(eventos[0], { n: 1, t: 0, tipo: 'pronto', versaoDoJogo: '0.3.0', versaoDoConteudo: 'pares-1', jogo: 'pares', nivel: 1 });
   assert.deepEqual(eventos[3], { n: 4, t: 12300, tipo: 'jogada', alvo: 'owl', resultado: 'nao-encaixou', respostaMs: 5100, tipoDeErro: 'figura' });
   assert.deepEqual(eventos.at(-1), { n: 9, t: 95000, tipo: 'fim', motivo: 'completa' });
+});
+
+test('o exemplo da Estação no contrato é o que o jogo entrega', () => {
+  const { partida, mesa, saida, passa } = abrir('estacao', 2);
+  const tocar = (peca, encaixe, espera) => {
+    passa(espera);
+    partida.toque({ ...mesa, choice: 'piece-' + peca }, 'slot:slot-' + encaixe);
+  };
+  partida.pronto();
+  partida.ajuda('automatica');
+  passa(3000);
+  partida.livre();
+  tocar(0, 1, 3800);
+  partida.ajuda('automatica');
+  passa(2900);
+  partida.livre();
+  tocar(0, 0, 2400);
+  for (const [peca, espera] of [[1, 2900], [2, 3100], [3, 2500]]) {
+    passa(400);
+    partida.livre();
+    if (peca === 2) partida.ajuda('pedida');
+    tocar(peca, peca, espera);
+  }
+  assert.deepEqual(saida.at(-1), resumosDoContrato.find((r) => r.jogo === 'estacao'));
 });
 
 test('nada sai antes de a criança poder jogar nem depois do fim', () => {
