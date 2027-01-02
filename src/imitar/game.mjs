@@ -1,5 +1,6 @@
 import { start, mark, choices, commands } from './session.mjs';
 import { dinosaur } from './dinosaur.mjs';
+import { createNarration } from './narration.mjs';
 import './game.css';
 
 const icons = [
@@ -8,7 +9,7 @@ const icons = [
   'M4 12h16',
   'M6 6h12v12H6z',
 ];
-export async function play(app, loading) {
+export async function play(app, loading, music) {
   document.title = 'Mestre Mandou • Meu Cantinho | Evolui';
   app.innerHTML = `
     <main id="main" class="imitar" aria-label="Meu Cantinho">
@@ -40,27 +41,24 @@ export async function play(app, loading) {
   const listen = find('.listen');
   const label = find('.listen span');
   const footer = find('footer');
-  const audio = new Audio();
-  for (const event of ['playing', 'pause', 'ended', 'error', 'waiting']) {
-    audio.addEventListener(event, () => {
-      listen.classList.toggle('speaking', event === 'playing' && !audio.paused);
-    });
-  }
   let state = start();
+  const voice = createNarration(new Audio(), (speaking) => {
+    music.narrating(speaking);
+    listen.classList.toggle('speaking', speaking && state.status === 'playing');
+  });
   const [model] = await Promise.all([dinosaur(find('.stage')), document.fonts.ready]);
   function narrate() {
-    model(state.marks.length);
-    audio.currentTime = 0;
-    audio
-      .play()
-      .then(() => (label.textContent = 'Ouvir de novo'))
-      .catch((error) => {
-        if (error.name !== 'AbortError' && error.name !== 'NotAllowedError')
-          label.textContent = 'Ouvir comando';
-      });
+    const current = state;
+    const playing = state.status === 'playing';
+    model(playing ? state.marks.length : state.status);
+    if (document.hidden) return voice.stop();
+    if (playing) label.textContent = 'Ouvir de novo';
+    voice.play(current).catch((error) => {
+      if (state === current && playing && error.name !== 'AbortError')
+        label.textContent = 'Ouvir comando';
+    });
   }
   function show() {
-    audio.pause();
     const i = state.marks.length;
     const playing = state.status === 'playing';
     const finished = state.status === 'complete';
@@ -74,20 +72,18 @@ export async function play(app, loading) {
     find('section').classList.toggle('ended', !playing);
     if (playing) {
       title.innerHTML = `O dinossauro mandou<span>${commands[i]}!</span>`;
-      audio.src = `/imitar/${i + 1}.wav`;
-      narrate();
     } else {
-      model(state.status);
       title.innerHTML = finished
         ? 'Muito bem!<span>Que legal brincar com você!</span>'
         : 'Sessão incompleta<span>Até a próxima!</span>';
       label.textContent = 'Jogar de novo';
       listen.focus();
     }
+    narrate();
   }
   footer.onclick = (event) => {
     const button = event.target.closest('button');
-    if (!button) return;
+    if (!button || state.status !== 'playing') return;
     const choice = button.textContent;
     if (choice === 'Parar' && !window.confirm('Encerrar a sessão agora?')) return;
     state = mark(state, choice);
@@ -98,8 +94,9 @@ export async function play(app, loading) {
     state = start();
     show();
   };
+  window.addEventListener('pagehide', voice.stop);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) audio.pause();
+    if (document.hidden) voice.stop();
   });
   find('#main').setAttribute('tabindex', '-1');
   await loading.done();
