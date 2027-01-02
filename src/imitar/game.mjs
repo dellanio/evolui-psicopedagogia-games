@@ -35,12 +35,20 @@ export async function play(app, loading, music) {
           )
           .join('')}
       </footer>
+      <dialog class="stop-dialog" aria-labelledby="stop-question">
+        <h2 id="stop-question">Quer parar de brincar?</h2>
+        <div>
+          <button autofocus>Continuar</button>
+          <button class="confirm-stop">Parar</button>
+        </div>
+      </dialog>
     </main>`;
   const find = (selector) => app.querySelector(selector);
   const title = find('h1');
   const listen = find('.listen');
   const label = find('.listen span');
   const footer = find('footer');
+  const dialog = find('.stop-dialog');
   let state = start();
   const voice = createNarration(new Audio(), (speaking) => {
     music.narrating(speaking);
@@ -85,8 +93,18 @@ export async function play(app, loading, music) {
     const button = event.target.closest('button');
     if (!button || state.status !== 'playing') return;
     const choice = button.textContent;
-    if (choice === 'Parar' && !window.confirm('Encerrar a sessão agora?')) return;
+    if (choice === 'Parar') {
+      voice.stop();
+      dialog.showModal();
+      return;
+    }
     state = mark(state, choice);
+    show();
+  };
+  dialog.querySelector('[autofocus]').onclick = () => dialog.close();
+  find('.confirm-stop').onclick = () => {
+    dialog.close();
+    state = mark(state, 'Parar');
     show();
   };
   listen.onclick = () => {

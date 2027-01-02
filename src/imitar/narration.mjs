@@ -16,9 +16,9 @@ export function createNarration(audio, speaking) {
   async function play(state) {
     if (state === celebrated) return;
     stop();
-    if (state.status === 'incomplete') return;
-    if (state.status === 'complete') celebrated = state;
-    audio.src = `./imitar/${state.marks.length + 1}.wav`;
+    if (state.status !== 'playing') celebrated = state;
+    const clip = state.status === 'incomplete' ? 'ate-a-proxima' : state.marks.length + 1;
+    audio.src = `./imitar/${clip}.wav`;
     audio.currentTime = 0;
     await audio.play();
   }

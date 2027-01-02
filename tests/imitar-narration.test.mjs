@@ -41,14 +41,17 @@ test('Cada comando aceita replay. Só a quinta marca toca a despedida e ela não
   assert.equal(sources.at(-1), './imitar/1.wav');
 });
 
-test('Parar em qualquer etapa interrompe a voz sem tocar a despedida', async () => {
+test('Parar em qualquer etapa troca o comando pela despedida curta uma única vez', async () => {
   let state = start();
   for (const command of commands) {
     const { audio, voice, sources, speaking } = setup();
     await voice.play(state);
-    await voice.play(mark(state, 'Parar'));
-    assert.equal(sources.length, 1, command);
-    assert.ok(audio.paused && !speaking());
+    const stopped = mark(state, 'Parar');
+    await voice.play(stopped);
+    await voice.play(stopped);
+    assert.equal(sources.length, 2, command);
+    assert.equal(sources.at(-1), './imitar/ate-a-proxima.wav');
+    assert.ok(!audio.paused && speaking());
     state = mark(state, 'Sozinho');
   }
 });
