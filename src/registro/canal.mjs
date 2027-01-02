@@ -30,11 +30,14 @@ export const isolado = (janela = window) => janela.parent !== janela && janela.o
 // Espera uma abertura da página pai, servida do mesmo endereço que o jogo. O conteúdo
 // diz se há registro: `abrir` recebe `emitir` nulo quando não há. Uma abertura com
 // registro precisa de uma porta; depois da primeira porta, só ela conta. `desistir`
-// corre se nenhuma abertura chegar a tempo, mas uma atrasada ainda vale.
-export function esperarAbertura({ abrir, desistir, janela = window, prazo = 1000 }) {
+// corre se nenhuma abertura chegar a tempo, mas uma atrasada ainda vale. `recusar`,
+// se houver, corre na hora em que a página pai manda uma abertura inválida antes de
+// qualquer jogo. Depois do primeiro jogo, recusa não faz nada.
+export function esperarAbertura({ abrir, desistir, recusar, janela = window, prazo = 1000 }) {
   let relogio;
   const endereco = new URL(janela.location.href).origin;
   const usadas = new Set();
+  let aberta = false;
   function atender(dados, porta) {
     const abertura = validarAbertura(dados);
     if (!abertura || (abertura.partida && (!porta || usadas.has(abertura.partida)))) return false;
@@ -43,11 +46,14 @@ export function esperarAbertura({ abrir, desistir, janela = window, prazo = 1000
     return true;
   }
   function receber(evento) {
-    if (evento.source !== janela.parent || evento.origin !== endereco || evento.ports.length > 1) return;
+    if (evento.source !== janela.parent || evento.origin !== endereco) return;
     const [porta] = evento.ports;
-    if (!atender(evento.data, porta)) return;
+    const aceita = evento.ports.length <= 1 && atender(evento.data, porta);
+    if (!aceita && (aberta || !recusar)) return;
     clearTimeout(relogio);
     janela.removeEventListener('load', contar);
+    if (!aceita) return recusar();
+    aberta = true;
     if (!porta) return;
     janela.removeEventListener('message', receber);
     porta.onmessage = ({ data }) => atender(data, porta);

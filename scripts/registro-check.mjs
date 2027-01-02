@@ -17,7 +17,7 @@ const quieto = { som: false, musica: false, movimento: false, voz: false, travar
 // Uma página pai mínima. `recebidas` é o canal; `soltas`, tudo que vier por fora dele.
 // O navegador reclama de foco sem gesto, porque aqui os toques são simulados.
 const esperados = /focus-without-user-activation|Blocked autofocusing/;
-async function abrirPai({ semWebGL = false, preferencias = false, sandbox = 'allow-scripts', viewport = { width: 1180, height: 820 } } = {}) {
+async function abrirPai({ marca = true, busca = '', semWebGL = false, preferencias = false, sandbox = 'allow-scripts', viewport = { width: 1180, height: 820 } } = {}) {
   const contexto = await navegador.newContext({ viewport, reducedMotion: 'no-preference' });
   if (semWebGL)
     await contexto.addInitScript(() => {
@@ -37,6 +37,39 @@ async function abrirPai({ semWebGL = false, preferencias = false, sandbox = 'all
       };
       Object.defineProperty(window, 'localStorage', { configurable: true, get: () => falso });
     }, JSON.stringify({ level: 3, motion: true, animate: true, sound: true, music: true }));
+  // Sem a marca do pacote, a mesma página é o jogo avulso.
+  if (!marca)
+    await contexto.addInitScript(() => {
+      const o = new MutationObserver(() => {
+        if (!document.body) return;
+        document.body.removeAttribute('data-pacote');
+        o.disconnect();
+      });
+      o.observe(document, { childList: true, subtree: true });
+    });
+  // O que ficou na tela, depois de cada quadro pintado, e qualquer pedaço da escola
+  // que tenha entrado na página, mesmo entre dois quadros.
+  await contexto.addInitScript(() => {
+    const ver = (s) => document.querySelector(s)?.checkVisibility();
+    window.telas = [];
+    window.escola = [];
+    window.textos = new Set();
+    window.tela = () => ver('#evolui-loading') ? 'carregando' : ver('.registro-neutra') ? 'neutra'
+      : document.querySelector('.toy-controls[data-ready=true]') || ver('.registro-lista') ? 'jogo' : ver('.registro-fim') ? 'fim' : 'outra';
+    const canal = new MessageChannel();
+    canal.port1.onmessage = () => {
+      if (!document.getElementById('app')) return;
+      if (telas.at(-1) !== tela()) telas.push(tela());
+      if (ver('#loading-message')) textos.add(document.querySelector('#loading-message').textContent);
+    };
+    const pedir = window.requestAnimationFrame.bind(window);
+    const quadro = () => { canal.port2.postMessage(0); pedir(quadro); };
+    quadro();
+    new MutationObserver(() => {
+      for (const s of ['#world', '[data-game]', '.topbar', '.catalog-grid', '#room-panel', '#level', '.imitar-link', '.imitar-loading'])
+        if (document.querySelector(s) && !escola.includes(s)) escola.push(s);
+    }).observe(document, { childList: true, subtree: true, attributes: true });
+  });
   // A cena só pede quadros enquanto algo se mexe: conta os pedidos para saber que parou.
   await contexto.addInitScript(() => {
     const { requestAnimationFrame: pedir, cancelAnimationFrame: cancelar } = window;
@@ -89,7 +122,7 @@ async function abrirPai({ semWebGL = false, preferencias = false, sandbox = 'all
       moldura.contentWindow.postMessage(dados, '*', canais.map((c) => c.port2));
       window.ultimaPorta = canais[0]?.port1;
     };
-  }, { endereco, sandbox });
+  }, { endereco: endereco + busca, sandbox });
   await pagina.evaluate(() => carregada);
   const quadro = pagina.frames()[1];
   const recebidas = () => pagina.evaluate(() => recebidas);
@@ -101,6 +134,20 @@ async function abrirPai({ semWebGL = false, preferencias = false, sandbox = 'all
       const id = await pagina.evaluate((a) => abrir(...a), [jogo, nivel, ajustes]);
       await espera((n) => recebidas.filter((m) => m.tipo === 'pronto').length > n, antes);
       return id;
+    },
+    telas: () => quadro.evaluate(() => telas),
+    textos: () => quadro.evaluate(() => [...textos]),
+    chegarEm: (nome) => quadro.waitForFunction((nome) => telas.at(-1) === nome, nome, { timeout: 45000 }),
+    // Nada da escola entrou na página e nada saiu dela.
+    async limpo() {
+      assert.deepEqual(await quadro.evaluate(() => escola), []);
+      assert.deepEqual(await pagina.evaluate(() => [soltas, recebidas]), [[], []]);
+    },
+    async neutra() {
+      await quadro.waitForFunction(() => telas.at(-1) === 'neutra', null, { timeout: 45000 });
+      const texto = await quadro.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').trim());
+      assert.equal(texto, 'Não foi possível abrir o jogo. Chame a pessoa que está com você.');
+      assert.equal(await quadro.evaluate(() => [...document.querySelectorAll('a, button, input, select, canvas, dialog')].filter((e) => e.checkVisibility()).length), 0);
     },
     mandar: (dados, portas) => pagina.evaluate((a) => mandar(...a), [dados, portas]),
     parada: () => quadro.waitForFunction(() => ultimoQuadro && !pendentes.size && performance.now() - ultimoQuadro > 400, null, { timeout: 45000, polling: 100 }),
@@ -281,19 +328,113 @@ const bordas = {
     assert.equal(await pai.quadro.locator('canvas, button:visible').count(), 0);
     return pai;
   },
-  async 'avulso em moldura sem abertura, e abertura atrasada'() {
+  async 'sem abertura: carregamento, tela neutra no prazo e jogo atrasado'() {
     const pai = await abrirPai();
+    await pai.neutra();
+    assert.deepEqual(await pai.telas(), ['carregando', 'neutra']);
+    assert.ok((await pai.textos()).every((t) => !/escola/i.test(t)), String(await pai.textos()));
+    // Teclado e toque não trazem a escola nem os ajustes.
+    await pai.quadro.locator('body').click();
+    for (const tecla of ['Escape', 'Tab', 'Enter', 'Escape']) await pai.pagina.keyboard.press(tecla);
+    await pai.pagina.waitForTimeout(500);
+    await pai.neutra();
+    await pai.limpo();
+    // A abertura atrasada troca a tela neutra pelo jogo, e o registro é o normal.
+    const id = await pai.iniciar('pares', 1);
+    await pai.chegarEm('jogo');
+    await pai.tocar(chaves('pares', 'f0 f1 o0 o1'));
+    const resumo = await pai.resumo(id);
+    assert.equal(resumo.comoTerminou, 'completa');
+    assert.deepEqual(await pai.telas(), ['carregando', 'neutra', 'carregando', 'jogo']);
+    const eventos = (await pai.recebidas()).filter((m) => m.tipo);
+    assert.deepEqual([eventos[0].tipo, eventos[0].n, eventos[0].t], ['pronto', 1, 0]);
+    assert.deepEqual(await pai.pagina.evaluate(() => soltas), []);
+    return pai;
+  },
+  async 'jogo atrasado sem registro troca a tela neutra na lista'() {
+    const pai = await abrirPai({ semWebGL: true });
+    await pai.neutra();
+    await pai.limpo();
+    await pai.mandar({ jogo: 'estacao', nivel: 1, ajustes: quieto });
+    await pai.chegarEm('jogo');
+    assert.deepEqual(await pai.telas(), ['carregando', 'neutra', 'carregando', 'jogo']);
+    assert.deepEqual(await pai.pagina.evaluate(() => [soltas, recebidas]), [[], []]);
+    return pai;
+  },
+  async 'abertura dentro do prazo vai do carregamento direto ao jogo'() {
+    const pai = await abrirPai();
+    await pai.pagina.waitForTimeout(400);
+    await pai.limpo();
+    assert.deepEqual(await pai.telas(), ['carregando']);
+    await pai.iniciar('pares', 2);
+    await pai.chegarEm('jogo');
+    assert.deepEqual(await pai.telas(), ['carregando', 'jogo']);
+    return pai;
+  },
+  async 'endereço com busca não escapa da espera'() {
+    const pai = await abrirPai({ busca: '?jogo=mestre-mandou#atlas' });
+    await pai.neutra();
+    assert.deepEqual(await pai.telas(), ['carregando', 'neutra']);
+    await pai.limpo();
+    return pai;
+  },
+  async 'recusa durante a partida registrada preserva a partida'() {
+    const pai = await abrirPai();
+    const id = await pai.iniciar('pares', 1);
+    await pai.tocar(chaves('pares', 'f0 f1'));
+    const antes = (await pai.recebidas()).length;
+    const ruim = { formato: 1, partida: '', jogo: 'estacao', nivel: 1, ajustes: quieto };
+    for (const dados of [ruim, { ...ruim, partida: id }, { jogo: 'estacao', nivel: 9, ajustes: quieto }, null, 'oi']) {
+      await pai.pagina.evaluate((d) => porta.postMessage(d), dados);
+      await pai.mandar(dados, 1);
+      await pai.mandar(dados);
+    }
+    await pai.pagina.waitForTimeout(1500);
+    assert.equal((await pai.recebidas()).length, antes);
+    assert.deepEqual(await pai.quadro.evaluate(() => telas.at(-1)), 'jogo');
+    await pai.tocar(chaves('pares', 'o0 o1'));
+    const resumo = await pai.resumo(id);
+    assert.deepEqual(resumo.alvos.map((a) => [a.alvo, a.tentativas]), [['fox', 1], ['owl', 1]]);
+    const eventos = (await pai.recebidas()).filter((m) => m.tipo);
+    assert.deepEqual(eventos.map((e) => e.n), eventos.map((_, i) => i + 1));
+    assert.deepEqual(await pai.pagina.evaluate(() => soltas), []);
+    return pai;
+  },
+  async 'recusa durante o carregamento e a partida sem registro preserva o jogo'() {
+    const pai = await abrirPai({ semWebGL: true });
+    const certa = { jogo: 'pares', nivel: 1, ajustes: quieto };
+    // O navegador só deixa a moldura mover o foco depois de um toque de verdade.
+    await pai.pagina.mouse.click(300, 300);
+    await pai.pagina.evaluate(([certa, ruim]) => { mandar(certa); mandar(ruim); mandar(ruim, 1); }, [certa, { ...certa, partida: null }]);
+    await pai.naTela(1, 'pares');
+    await pai.quadro.waitForFunction(() => document.activeElement?.id === 'game-title');
+    await pai.tocar(chaves('pares', 'f0 f1'));
+    await pai.mandar({ ...certa, nivel: 7 });
+    await pai.pagina.waitForTimeout(1500);
+    assert.equal(await pai.quadro.locator('.pair-found:visible').count(), 2);
+    assert.deepEqual(await pai.telas(), ['carregando', 'jogo']);
+    assert.deepEqual(await pai.pagina.evaluate(() => [soltas, recebidas]), [[], []]);
+    return pai;
+  },
+  async 'pacote fora de moldura é o avulso de sempre'() {
+    const pai = await abrirPai();
+    await pai.pagina.goto(endereco);
+    await pai.pagina.locator('#world canvas').waitFor({ timeout: 45000 });
+    await pai.pagina.locator('#evolui-loading').waitFor({ state: 'hidden', timeout: 45000 });
+    assert.ok(await pai.pagina.locator('[data-game]').count() > 5);
+    assert.equal(await pai.pagina.locator('.registro-neutra').count(), 0);
+    return pai;
+  },
+  async 'sem a marca do pacote, a moldura isolada segue avulsa'() {
+    const pai = await abrirPai({ marca: false });
+    await pai.mandar({ jogo: 'pares', nivel: 9, ajustes: quieto }, 1);
     await pai.quadro.locator('#world canvas').waitFor({ timeout: 45000 });
     await pai.quadro.locator('#evolui-loading').waitFor({ state: 'hidden', timeout: 45000 });
     await pai.clicar('[data-game=pares]');
     await pai.quadro.locator('.toy-controls[data-ready=true]').waitFor({ timeout: 45000 });
     assert.equal(await pai.quadro.locator('[data-tool]').count(), 5);
-    await pai.tocar(chaves('pares', 'f0 f1'));
+    assert.equal(await pai.quadro.locator('.registro-neutra').count(), 0);
     assert.deepEqual(await pai.pagina.evaluate(() => [soltas, recebidas]), [[], []]);
-    const id = await pai.iniciar('pares', 1);
-    await pai.tocar(chaves('pares', 'f0 f1 o0 o1'));
-    assert.equal((await pai.resumo(id)).comoTerminou, 'completa');
-    assert.deepEqual(await pai.pagina.evaluate(() => soltas), []);
     return pai;
   },
   ...Object.fromEntries(['pares', 'estacao'].flatMap((jogo) => ['cena', 'lista'].map((caminho) => [
@@ -334,27 +475,33 @@ const bordas = {
       return pai;
     },
   ]))),
-  async 'aberturas recusadas não abrem nem respondem'() {
-    const pai = await abrirPai();
+  async 'cada abertura recusada mostra a tela neutra, sem responder'() {
     const base = { jogo: 'pares', nivel: 1, ajustes: quieto };
     const registrada = { ...base, formato: 1, partida: '3f0f6c1e-7a52-4c8e-9a55-0b1d8c2e7f10' };
     const { nivel, ...semNivel } = base;
-    for (const partida of ['', null, 'abc', 0, undefined]) {
-      for (const portas of [0, 1]) {
-        await pai.mandar({ ...base, partida }, portas);
-        await pai.mandar({ ...registrada, partida }, portas);
+    const casos = [
+      ...['', null, 'abc', 0, undefined].flatMap((partida) => [[{ ...base, partida }, 0], [{ ...registrada, partida }, 1]]),
+      [semNivel, 0], [{ ...base, registro: false }, 1], [{ ...base, formato: 1 }, 1], [{ ...base, partida: registrada.partida }, 1],
+      [{ ...base, nome: 'Fulano' }, 0], [registrada, 0], [registrada, 2], [base, 2],
+    ];
+    // Cada caso numa moldura nova, porque a tela neutra já estaria lá no seguinte.
+    for (const [i, [dados, portas]] of casos.entries()) {
+      const pai = await abrirPai({ semWebGL: true });
+      const inicio = Date.now();
+      await pai.mandar(dados, portas);
+      await pai.neutra();
+      if (!i) assert.ok(Date.now() - inicio < 900, 'esperou o prazo para recusar');
+      assert.deepEqual(await pai.telas(), ['carregando', 'neutra'], JSON.stringify([dados, portas]));
+      await pai.limpo();
+      assert.deepEqual(pai.erros, []);
+      if (i === casos.length - 1) {
+        // Depois da recusa, uma abertura certa ainda vale.
+        await pai.mandar(base);
+        await pai.naTela(1, 'pares');
+        return pai;
       }
+      await pai.contexto.close();
     }
-    for (const dados of [semNivel, { ...base, registro: false }, { ...base, formato: 1 }, { ...base, partida: registrada.partida }, { ...base, nome: 'Fulano' }])
-      for (const portas of [0, 1]) await pai.mandar(dados, portas);
-    await pai.mandar(registrada, 0);
-    await pai.mandar(registrada, 2);
-    await pai.mandar(base, 2);
-    // Nada abriu: o jogo segue como avulso.
-    await pai.quadro.locator('#world canvas').waitFor({ timeout: 45000 });
-    await pai.quadro.locator('[data-game=pares]').waitFor({ state: 'attached', timeout: 45000 });
-    assert.deepEqual(await pai.pagina.evaluate(() => [soltas, recebidas]), [[], []]);
-    return pai;
   },
   async 'passa de sem registro para registrada e volta'() {
     const pai = await abrirPai();

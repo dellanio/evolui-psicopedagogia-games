@@ -2,13 +2,14 @@
 
 Contrato entre a página que abre um jogo (a página pai) e o jogo dentro de uma moldura isolada. Fase 1: **Oficina dos Pares** e **Estação das Formas**. Todos os exemplos são fictícios.
 
-Há três jeitos de o jogo abrir:
+O pacote abre de quatro jeitos:
 
 | Modo | Quando | Tela | O que sai |
 | --- | --- | --- | --- |
 | Com registro | abertura válida com `formato` e `partida`, e uma porta | só o jogo pedido | eventos e resumo, pela porta |
 | Sem registro | abertura válida só com `jogo`, `nivel` e `ajustes` | a mesma do modo com registro | nada, nem `pronto` |
-| Avulso | fora de moldura isolada, ou sem abertura válida | escola, lista e preferências, como sempre | nada |
+| Tela neutra | pacote em moldura isolada, com abertura recusada ou sem abertura no prazo | só o aviso de que não abriu | nada |
+| Avulso | fora de moldura isolada | escola, lista e preferências, como sempre | nada |
 
 O que separa os modos é o conteúdo da abertura, nunca a presença ou a falta da porta.
 
@@ -39,9 +40,29 @@ O destino é `'*'` porque uma moldura isolada não tem origem com nome. Por isso
 3. veio exatamente uma porta;
 4. os campos são exatamente esses. Campo a mais, como um nome, ou a menos também recusa.
 
-Abertura recusada não recebe resposta, e o jogo fica como avulso, com a escola à mostra. Se o `pronto` não chegar, a página pai deve avisar que **aquela partida não está sendo registrada**.
+Abertura recusada não recebe resposta. Se o `pronto` não chegar, a página pai deve avisar que **aquela partida não está sendo registrada**.
 
 Tudo depois disso passa só pelo canal. Para trocar de nível ou recomeçar, mande outra abertura, com outro ID, pela mesma porta: o jogo encerra a partida atual (`parou-antes`) e começa a nova. ID repetido é ignorado.
+
+### Espera, prazo e recusa
+
+Vale para o pacote em moldura isolada. Enquanto não há jogo, a escola, as estantes, os links e os ajustes não entram na página. Com o jogo aberto na cena 3D, a sala é o fundo, sem nada dela para tocar.
+
+| Situação | O que a criança vê | O que sai |
+| --- | --- | --- |
+| Antes da abertura | só o carregamento | nada |
+| **1 segundo** depois do `load` da moldura, sem abertura | tela neutra | nada |
+| Abertura recusada antes do primeiro jogo | tela neutra, na hora, sem esperar o prazo | nada |
+| Abertura válida depois da tela neutra | o carregamento e o jogo, no lugar da tela neutra | o normal do modo pedido |
+| Abertura recusada depois que um jogo já abriu | a tela em que estava, sem mudança | nada a mais |
+
+A tela neutra diz: **Não foi possível abrir o jogo. Chame a pessoa que está com você.** Não tem botão nem link.
+
+Recusada é qualquer mensagem da página pai, vinda do endereço certo, que não seja uma abertura válida. Não mande outras mensagens pela janela. O que vem de outra janela ou de outro endereço é ignorado, e aí vale o prazo.
+
+Depois de uma recusa, mande a abertura corrigida pela janela, com uma porta nova: a que foi junto da recusada não é ouvida.
+
+O jogo não avisa a página pai sobre espera, falha ou recusa. Com registro, ela percebe pela falta do `pronto`.
 
 ### Sem registro
 

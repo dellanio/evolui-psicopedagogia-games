@@ -17,9 +17,11 @@ const css = original
 if (/url\(["']?(?!["']?data:)/.test(css)) throw Error('O estilo ainda aponta para fora do pacote.');
 const html = (await readFile('index.html', 'utf8'))
   .replace('<body>', '<body data-pacote>')
+  // The first paint comes before the script knows who opened the page.
+  .replace('>Preparando a escola…<', '>Carregando…<')
   .replace('</head>', '  <link rel="stylesheet" href="jogo.css" />\n  </head>')
   .replace(/<script[^>]+src="[^"]*main.mjs"[^>]*><\/script>/, '<script src="jogo.js"></script>');
-if (!html.includes('data-pacote') || !html.includes('jogo.css') || !html.includes('"jogo.js"'))
+if (!html.includes('data-pacote') || html.includes('Preparando a escola') || !html.includes('jogo.css') || !html.includes('"jogo.js"'))
   throw Error('Página do pacote incompleta.');
 const arquivos = {
   'index.html': html,

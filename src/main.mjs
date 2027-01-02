@@ -470,6 +470,22 @@ function openPanel(reason = 'pause') {
   if (playing) byId('back-to-room').onclick = () => leave(() => scene.exit());
   if (active) byId('back-to-room').onclick = () => leave(() => switchView('room'));
 }
+// The published package inside an isolated frame belongs to the parent page: it
+// never shows the school. It waits, plays what was asked, or says it could not open.
+const noPacote = isolado() && document.body.hasAttribute('data-pacote');
+let espera = null;
+function esperarNoPacote() {
+  music.configure('panel', { ...settings, music: false });
+  espera = beginLoading('Abrindo o jogo…', { immediate: true });
+  // Reloading cannot work here: a sandboxed frame has no forms.
+  byId('evolui-loading').querySelector('form').remove();
+  const neutra = async () => {
+    const { telaNeutra } = await import('./registro/tela.mjs');
+    if (!registrada) telaNeutra(app);
+    espera.done();
+  };
+  esperarAbertura({ abrir: abrirRegistrada, desistir: neutra, recusar: neutra });
+}
 let registrada = null;
 async function abrirRegistrada(abertura, emitir) {
   if (!registrada) {
@@ -482,6 +498,7 @@ async function abrirRegistrada(abertura, emitir) {
     registrada = import('./registro/tela.mjs').then(({ telaRegistrada }) => telaRegistrada(app, music));
   }
   (await registrada).abrir(abertura, emitir);
+  espera?.done();
 }
 music.show(!document.hidden);
 for (const event of ['click', 'keydown', 'pointerup']) {
@@ -499,7 +516,8 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) silence();
 });
 
-if (new URLSearchParams(location.search).get('jogo') === 'mestre-mandou') {
+if (noPacote) esperarNoPacote();
+else if (new URLSearchParams(location.search).get('jogo') === 'mestre-mandou') {
   music.configure('panel', settings);
   const loading = beginLoading('Preparando o dinossauro…', { immediate: true });
   const panel = byId('evolui-loading');

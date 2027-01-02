@@ -167,3 +167,47 @@ test('só há registro em moldura isolada', () => {
   solta.parent = solta;
   assert.equal(isolado(solta), false);
 });
+
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+function escuta(opcoes = {}) {
+  const j = janela(), fatos = [];
+  esperarAbertura({
+    janela: j, prazo: 20, desistir: () => fatos.push('desistiu'), recusar: () => fatos.push('recusou'),
+    abrir: (a) => fatos.push('abriu ' + a.nivel), ...opcoes,
+  });
+  const mandar = (dados) => chegar(j, { ports: [], ...dados }).port1.close();
+  return { fatos, mandar };
+}
+test('a recusa avisa na hora e dispensa o prazo', async () => {
+  const { fatos, mandar } = escuta();
+  mandar({ data: semRegistro({ partida: null }) });
+  assert.deepEqual(fatos, ['recusou']);
+  await espera(40);
+  assert.deepEqual(fatos, ['recusou']);
+  mandar({ data: semRegistro({ nivel: 3 }) });
+  assert.deepEqual(fatos, ['recusou', 'abriu 3']);
+});
+test('mensagem de outra janela ou de outro endereço não conta como recusa', async () => {
+  const { fatos, mandar } = escuta();
+  mandar({ data: null, source: {} });
+  mandar({ data: null, origin: 'https://outro.test' });
+  assert.deepEqual(fatos, []);
+  await espera(40);
+  assert.deepEqual(fatos, ['desistiu']);
+});
+test('recusa depois de uma abertura válida não chama nada', async () => {
+  const { fatos, mandar } = escuta();
+  mandar({ data: semRegistro({ nivel: 1 }) });
+  mandar({ data: semRegistro({ nivel: 9 }) });
+  mandar({ data: abertura() });
+  mandar({ data: semRegistro(), ports: [{}, {}] });
+  await espera(40);
+  assert.deepEqual(fatos, ['abriu 1']);
+});
+test('sem tratar recusa, como no avulso, vale o prazo', async () => {
+  const { fatos, mandar } = escuta({ recusar: undefined });
+  mandar({ data: null });
+  assert.deepEqual(fatos, []);
+  await espera(40);
+  assert.deepEqual(fatos, ['desistiu']);
+});

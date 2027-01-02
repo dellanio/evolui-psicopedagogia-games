@@ -14,11 +14,20 @@ import './tela.css';
 const listas = { pares, estacao };
 const byId = (id) => document.getElementById(id);
 
+// Numa moldura do pacote, sem abertura válida: nada da escola, nada para tocar.
+export function telaNeutra(app) {
+  document.title = 'Evolui';
+  document.querySelector('.skip').hidden = true;
+  app.innerHTML = `<main id="main" class="registro-fim registro-neutra"><div role="alert">
+    <h1>Não foi possível abrir o jogo.</h1><p>Chame a pessoa que está com você.</p></div></main>`;
+}
+
 export function telaRegistrada(app, music) {
   let atual = null;
 
   function abrir(abertura, emitir) {
     atual?.fechar('parou-antes');
+    document.querySelector('.skip').hidden = false;
     const jogo = routeGame(abertura.jogo);
     const { som, musica, movimento } = abertura.ajustes;
     const settings = {
@@ -136,7 +145,6 @@ export function telaRegistrada(app, music) {
         complete: falar,
         registro: registro('lista'),
       });
-      byId('game-title').focus({ preventScroll: true });
     }
     async function montar() {
       document.documentElement.dataset.motion = movimento ? 'on' : 'off';
@@ -161,11 +169,15 @@ export function telaRegistrada(app, music) {
         console.warn('Cena indisponível:', e.message);
         scene = null;
       }
+      if (fechada) return load.done();
+      // O carregamento só sai com o jogo já no lugar, para a sala não piscar.
+      if (!scene) montarLista();
+      else {
+        byId('world').inert = false;
+        scene.enter(abertura.jogo);
+      }
       await load.done();
-      if (fechada) return;
-      if (!scene) return montarLista();
-      byId('world').inert = false;
-      scene.enter(abertura.jogo);
+      if (!fechada) byId('game-title')?.focus({ preventScroll: true });
     }
     atual = { fechar };
     montar();
