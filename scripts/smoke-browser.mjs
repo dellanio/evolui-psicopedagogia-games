@@ -71,7 +71,14 @@ try {
     }
   };
   const tap = async (k) => {
-    const box = await key(k).boundingBox();
+    // A speech error can replace the controls between locating and measuring a button.
+    // Reacquire the same target once, before sending any touch.
+    const target = key(k);
+    let box = await target.boundingBox();
+    if (!box) {
+      await target.waitFor({ state: 'visible' });
+      box = await target.boundingBox();
+    }
     assert(box, k);
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
   };
