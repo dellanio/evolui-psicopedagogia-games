@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { polish } from './eyes.mjs';
+import { eyelid, polish } from './eyes.mjs';
 import { fleece } from './fleece.mjs';
 import { clipFor } from './clips.mjs';
 
@@ -53,20 +53,12 @@ function shadow(scene, toy) {
 export async function dinosaur(stage) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const { scene: toy, animations } = await loader.loadAsync('/imitar/pelucia.glb');
-  // The separate eye mesh moves through the plush to blink. Keep the
-  // original timing, but avoid holding the pupils halfway inside the face.
-  // GLTFLoader shares one weights array across the eye materials.
-  // Remapping that array repeatedly would turn partial blinks into abrupt cuts.
-  const remapped = new Set();
+  // The eye tracks keep the beads sunk in the face for much of each clip. The
+  // face's own Blink track has the right timing, so the eyes follow it instead.
   for (const clip of animations) {
-    for (const track of clip.tracks) {
-      if (!track.name.endsWith('.morphTargetInfluences') || track.getValueSize() !== 1) continue;
-      if (remapped.has(track.values)) continue;
-      remapped.add(track.values);
-      for (let i = 0; i < track.values.length; i++) {
-        track.values[i] = T.MathUtils.smoothstep(track.values[i], 0.44, 0.68);
-      }
-    }
+    clip.tracks = clip.tracks.filter(
+      (track) => !track.name.endsWith('.morphTargetInfluences') || track.getValueSize() !== 1,
+    );
   }
   const mixer = new T.AnimationMixer(toy);
   const actions = new Map(animations.map((clip) => [clip.name, mixer.clipAction(clip)]));
@@ -76,14 +68,16 @@ export async function dinosaur(stage) {
   // Multi-material glTF primitives inherit the quantization transform from
   // a parent group. Capture the full hierarchy before scaling for the stage.
   toy.updateMatrixWorld(true);
-  const openness = { value: 0 };
-  let eyes;
+  const openness = { value: 1 };
+  const eyes = [];
+  let face;
   toy.traverse((child) => {
     if (!child.isMesh) return;
+    if (child.morphTargetDictionary?.Blink !== undefined) face = child;
     if (child.material.map) fleece(child, openness);
     if (child.morphTargetDictionary?.EyesOpen === 0) {
-      eyes = child;
-      polish(child);
+      eyes.push(child);
+      polish(child, openness);
     }
     child.frustumCulled = false;
     child.castShadow = child.receiveShadow = true;
@@ -217,7 +211,10 @@ export async function dinosaur(stage) {
         ring.material.opacity = (0.1 + 0.75 * contact) * (1 - (i % 4) * 0.17);
       });
     if (stars.visible) stars.position.y = 0.26 * pulse;
-    openness.value = eyes?.morphTargetInfluences[0] ?? 0;
+    const blink = face.morphTargetInfluences[face.morphTargetDictionary.Blink];
+    const lid = eyelid(blink);
+    openness.value = lid.openness;
+    for (const eye of eyes) eye.morphTargetInfluences[0] = lid.raised;
     ground();
     renderer.render(scene, camera);
   }

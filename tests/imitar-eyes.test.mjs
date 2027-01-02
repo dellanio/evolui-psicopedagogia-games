@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { clipFor } from '../src/imitar/clips.mjs';
+import { eyelid } from '../src/imitar/eyes.mjs';
 
 const glb = readFileSync(new URL('../public/imitar/pelucia.glb', import.meta.url));
 const model = JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12)));
@@ -41,4 +43,37 @@ test('O olho e os dois reflexos acompanham a cabeça e a abertura dos olhos nas 
       clip.name,
     );
   }
+});
+
+function weights(accessor) {
+  const { bufferView, byteOffset = 0, componentType, normalized, count } = model.accessors[accessor];
+  const view = model.bufferViews[bufferView];
+  const start = 28 + glb.readUInt32LE(12) + (view.byteOffset ?? 0) + byteOffset;
+  const [size, read] = {
+    5121: [1, (at) => glb.readUInt8(at) / (normalized ? 255 : 1)],
+    5123: [2, (at) => glb.readUInt16LE(at) / (normalized ? 65535 : 1)],
+    5126: [4, (at) => glb.readFloatLE(at)],
+  }[componentType];
+  return Array.from({ length: count }, (_, i) => read(start + i * (view.byteStride ?? size)));
+}
+
+test('Em cada gesto os olhos começam e terminam abertos, e fecham por completo só para piscar', () => {
+  const face = model.meshes.findIndex((m) => m.extras?.targetNames?.includes('Blink'));
+  const names = model.meshes[face].extras.targetNames;
+  for (const id of [0, 1, 2, 3, 4, 'complete', 'incomplete']) {
+    const clip = model.animations.find((a) => a.name === clipFor(id));
+    const channel = clip.channels.find(
+      ({ target }) => target.path === 'weights' && model.nodes[target.node].mesh === face,
+    );
+    const values = weights(clip.samplers[channel.sampler].output);
+    const lids = values.filter((_, i) => i % names.length === names.indexOf('Blink')).map(eyelid);
+    assert.equal(lids[0].openness, 1, clip.name);
+    assert.equal(lids.at(-1).openness, 1, clip.name);
+    assert.ok(Math.min(...lids.map((l) => l.openness)) < 0.01, clip.name);
+    const shut = lids.filter((l) => l.openness < 0.5).length / lids.length;
+    assert.ok(shut < 0.2, `${clip.name}: ${shut}`);
+  }
+  // While the eye is visibly open the bead must never sink into the face.
+  assert.equal(eyelid(0.5).raised, 1);
+  assert.equal(eyelid(1).raised, 0);
 });

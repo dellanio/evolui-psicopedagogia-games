@@ -1,3 +1,12 @@
+import { MathUtils } from 'three';
+
+// Follow the face's Blink weight. The bead only drops behind the painted lid
+// once it is squashed enough to cover it.
+export function eyelid(blink) {
+  const openness = 1 - MathUtils.smoothstep(blink, 0, 0.9);
+  return { openness, raised: MathUtils.smoothstep(openness, 0, 0.08) };
+}
+
 // The GLB stores positions in a quantized grid. Decode the rest pose so the
 // fabric shadow follows the tilted sockets through every facial animation.
 export function socketCoordinates(shader, restTransform) {
@@ -19,15 +28,39 @@ export function socketCoordinates(shader, restTransform) {
   shader.fragmentShader = varying + shader.fragmentShader;
 }
 
-export function polish(mesh) {
+// Squash the bead onto the eyelid arc painted on the plush, so a blink closes
+// like a lid instead of sinking the whole eye sideways into the curved face.
+function blink(shader, openness) {
+  shader.uniforms.openness = openness;
+  shader.vertexShader =
+    'uniform float openness;\n' +
+    shader.vertexShader.replace(
+      '#include <morphtarget_vertex>',
+      `
+      #include <morphtarget_vertex>
+      float closing = 1. - openness;
+      float across = abs(rest.x - .07) - .214;
+      float narrow = across * (1. - .17 * closing);
+      float lid = .015 - 13.5 * narrow * narrow;
+      // The cheek falls away towards the sides; seat the flat bead on that slope.
+      transformed.z -= (.45 * narrow + .012) / restTransform[2][2];
+      transformed.x += vSide * (narrow - across) / restTransform[0][0];
+      transformed.y += (y * (1. - .86 * closing) + lid * closing - y) / restTransform[1][1];
+    `,
+    );
+}
+
+export function polish(mesh, openness) {
   const material = mesh.material;
   const restTransform = mesh.matrixWorld.clone();
   const bead = !!material.clearcoat;
   // The secondary reflection is a small, dim emissive patch in the GLB.
-  if (!bead && material.emissive.r < 0.9) return;
-  material.customProgramCacheKey = () => (bead ? 'coffee-bead-v2' : 'window-v2');
+  const main = bead || material.emissive.r >= 0.9;
+  material.customProgramCacheKey = () => (bead ? 'coffee-bead-v3' : main ? 'window-v3' : 'soft-window-v3');
   material.onBeforeCompile = (shader) => {
     socketCoordinates(shader, restTransform);
+    blink(shader, openness);
+    if (!main) return;
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <color_fragment>',
       `
