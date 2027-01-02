@@ -17,6 +17,12 @@ export function createStation(level = 1) {
   return {level, slots, pieces, placements:{}};
 }
 
+// Level three starts with a visible prefix, to infer the alternating pattern.
+export function withPrefix(state) {
+  if (state.level !== 3) return state;
+  return {...state, placements: {'slot-0':'piece-0', 'slot-1':'piece-1', 'slot-2':'piece-2'}};
+}
+
 export function placePiece(state, pieceId, slotId) {
   const piece = state.pieces.find(p => p.id === pieceId);
   const slot = state.slots.find(s => s.id === slotId);
@@ -50,6 +56,9 @@ function shapeIcon(shape, color, socket = false) {
 
 export function mount(root, ctx) {
   let state = createStation(ctx.level);
+  // A game opened by a parent page must offer the same pieces here and in the 3D scene.
+  if (ctx.registro) state = withPrefix(state);
+  const partida = ctx.registro?.(state);
   let selected = null;
   let finished = false;
   const scene = make('section','game-estacao');
@@ -93,6 +102,8 @@ export function mount(root, ctx) {
       const label = state.level === 1 ? SHAPES[slot.shape] : description(slot.shape, slot.color);
       const b = button('e-slot', (placed ? 'Encaixe preenchido: ' : 'Encaixe: ')+label, () => {
         if (finished) return;
+        partida?.toque({...state, choice: selected}, 'slot:'+slot.id);
+        partida?.livre();
         if (!selected) return ctx.feedback('Escolha uma peça primeiro.');
         const result = placePiece(state, selected, slot.id);
         if (result.status === 'mismatch') return ctx.feedback('Vamos tentar outro encaixe. Observe '+(state.level === 1 ? 'a forma.' : 'a forma e a cor.'));
@@ -110,6 +121,7 @@ export function mount(root, ctx) {
           focusNext();
         }
       });
+      b.dataset.slot = slot.id;
       b.disabled = !!placed || finished;
       b.append(placed ? shapeIcon(placed.shape,placed.color) : shapeIcon(slot.shape,state.level > 1 ? slot.color : 'neutral',true));
       b.append(make('span','e-slot-label',label));
@@ -137,5 +149,7 @@ export function mount(root, ctx) {
     progress.textContent = Object.keys(state.placements).length+' de '+state.slots.length+' peças carregadas';
   }
   render();
+  partida?.pronto();
+  partida?.livre();
   return () => scene.remove();
 }

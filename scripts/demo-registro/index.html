@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Demonstração do registro de partidas</title>
+    <link rel="stylesheet" href="demo.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Registro de partidas</h1>
+      <p>Página de demonstração. Nada aqui é guardado: feche a página e os registros somem.</p>
+    </header>
+    <main>
+      <form id="abrir">
+        <h2>Abrir uma partida</h2>
+        <label>Jogo
+          <select name="jogo">
+            <option value="pares">Oficina dos Pares</option>
+            <option value="estacao">Estação das Formas</option>
+          </select>
+        </label>
+        <label>Nível
+          <select name="nivel"><option>1</option><option>2</option><option>3</option></select>
+        </label>
+        <fieldset>
+          <legend>Ajustes desta partida</legend>
+          <label><input type="checkbox" name="som" /> Sons dos brinquedos</label>
+          <label><input type="checkbox" name="musica" /> Música de fundo</label>
+          <label><input type="checkbox" name="movimento" /> Animações</label>
+        </fieldset>
+        <button id="iniciar">Iniciar partida</button>
+        <button id="fechar" type="button" hidden>Fechar o jogo</button>
+        <p id="estado" role="status">Nenhuma partida aberta.</p>
+      </form>
+      <div id="palco"><p>O jogo abre aqui.</p></div>
+      <section id="resultado" aria-labelledby="titulo-resultado">
+        <h2 id="titulo-resultado">O que foi registrado</h2>
+        <p class="aviso"><strong>Dado em observação.</strong> O tempo de resposta varia com o aparelho, o jeito de tocar e o cansaço. Ele não mede atenção nem raciocínio.</p>
+        <div id="registros"><p>Os registros aparecem aqui quando uma partida termina.</p></div>
+      </section>
+    </main>
+    <script type="module" src="demo.js"></script>
+  </body>
+</html>
