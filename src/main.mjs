@@ -148,7 +148,7 @@ async function showHome(token, load) {
   if (view === 'list') {
     app.innerHTML =
       header() +
-      `<main id="main"><section class="welcome"><div><span class="eyebrow">MODO ALTERNATIVO</span><h1>O que vamos brincar?</h1><p>Escolha a atividade, no seu ritmo.</p></div><button class="quiet-button" id="atlas-tab">Painel de brincadeiras</button><button id="room-tab" class="primary">← Voltar à sala 3D</button></section><section class="list-section"><h2>Sala</h2>${catalog(shelves.room)}<h2>Jardim da Ciranda</h2>${catalog(shelves.garden)}</section><footer><span>✿ evolui.</span><p>Jogos de aprendizagem e diversão. Não substituem acompanhamento profissional.</p></footer></main>`;
+      `<main id="main"><section class="welcome"><div><span class="eyebrow">MODO ALTERNATIVO</span><h1>O que vamos brincar?</h1><p>Escolha a atividade, no seu ritmo.</p></div><button class="quiet-button" id="atlas-tab">Painel de brincadeiras</button><button id="room-tab" class="primary">← Voltar à sala 3D</button></section><section class="list-section"><a class="imitar-link" href="?jogo=mestre-mandou">Mestre Mandou</a><h2>Sala</h2>${catalog(shelves.room)}<h2>Jardim da Ciranda</h2>${catalog(shelves.garden)}</section><footer><span>✿ evolui.</span><p>Jogos de aprendizagem e diversão. Não substituem acompanhamento profissional.</p></footer></main>`;
     wireHeader();
     byId('atlas-tab').onclick = () => switchView('atlas');
     byId('room-tab').addEventListener('click', () => switchView('room'));
@@ -457,17 +457,39 @@ function openPanel(reason = 'pause') {
   if (playing) byId('back-to-room').onclick = () => leave(() => scene.exit());
   if (active) byId('back-to-room').onclick = () => leave(() => switchView('room'));
 }
-window.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || !byId('evolui-loading').hidden || document.querySelector('dialog[open]')) return;
-  e.preventDefault();
-  if (active) togglePause(true);
-  else if (view === 'room') openPanel();
-  else switchView('room');
-});
-window.addEventListener('pagehide', () => {
-  silence();
-});
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) silence();
-});
-renderHome();
+if (new URLSearchParams(location.search).get('jogo') === 'mestre-mandou') {
+  const loading = beginLoading('Preparando o dinossauro…', { immediate: true });
+  const panel = byId('evolui-loading');
+  panel.classList.add('imitar-loading');
+  panel.querySelector('strong').textContent = 'Mestre Mandou';
+  const retry = panel.querySelector('button');
+  retry.textContent = 'Tentar de novo';
+  panel.querySelector('form').onsubmit = (event) => {
+    event.preventDefault();
+    location.reload();
+  };
+  import('./imitar/game.mjs')
+    .then(({ play }) => play(app, loading))
+    .catch((error) => {
+      loading.set(error.message.includes('WebGL') ? 'Para ver o dinossauro, use um navegador com WebGL 2.' : 'Não foi possível carregar o dinossauro. Confira a conexão e tente de novo.');
+      panel.querySelector('.groove').hidden = true;
+      retry.style.animation = 'none';
+      retry.style.visibility = 'visible';
+      retry.focus();
+    });
+} else {
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !byId('evolui-loading').hidden || document.querySelector('dialog[open]')) return;
+    e.preventDefault();
+    if (active) togglePause(true);
+    else if (view === 'room') openPanel();
+    else switchView('room');
+  });
+  window.addEventListener('pagehide', () => {
+    silence();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) silence();
+  });
+  renderHome();
+}
