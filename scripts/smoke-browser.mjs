@@ -305,7 +305,14 @@ try {
   for (const id of allIds) {
     await alt.page.locator('[data-game="' + id + '"]').tap();
     if (garden.find(g=>g.id===id)?.family) {
-      await alt.page.locator('.atlas-board button').first().waitFor();
+      await alt.page.locator('.atlas-board button:visible').first().waitFor();
+      if (id === 'quitanda') {
+        const coin = alt.page.locator('.atlas-board [data-token="0"]');
+        assert(await coin.isVisible());
+        assert(await coin.isEnabled());
+        await coin.tap();
+        assert.equal(await alt.page.locator('.ct-total').textContent(), 'Total 1');
+      }
       await alt.page.locator('.atlas-top [data-act=back]').tap();
       continue;
     }
