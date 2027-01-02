@@ -74,6 +74,8 @@ export function routeGame(id) {
 export function roomSettings(value) {
   return {
     ...normalizeSettings(value),
+    music: value?.music === true,
+    musicVolume: Number.isFinite(value?.musicVolume) ? Math.max(0, Math.min(1, value.musicVolume)) : 0.2,
     sound: value?.sound === true,
     volume: Number.isFinite(value?.volume) ? Math.max(0, Math.min(1, value.volume)) : 0.5,
     animate: value?.animate === true,

@@ -12,7 +12,10 @@ import { organize } from './outdoor/organize.mjs';
 let shelves = loadShelves();
 const escapeText = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const itemById = id => findActivity(id) || [...shelves.room, ...shelves.garden].find(t => t.id === id);
-import { pages } from './voice.mjs';
+import { createMusic } from './music/player.mjs';
+import roomTrack from './music/sala.mp3?url';
+import panelTrack from './music/painel.mp3?url';
+import { pages, onNarration } from './voice.mjs';
 import { symbol } from './play/controls.mjs';
 import './style.css';
 import './games/jardim-pares.css';
@@ -22,6 +25,7 @@ import './games/trilhas.css';
 import './games/voz.css';
 import { roomSettings } from './catalog.mjs';
 import { tap, silence } from './room/sound.mjs';
+const music = createMusic({ room: roomTrack, panel: panelTrack });
 const modules = import.meta.glob('./games/*.mjs');
 let roomNode = null,
   previousGame = null,
@@ -41,6 +45,7 @@ let settings = roomSettings(saved ?? { motion: true, animate: true }),
   paused = false;
 const byId = (id) => document.getElementById(id);
 function save() {
+  music.configure(view, settings);
   try {
     localStorage.setItem('evolui-settings', JSON.stringify(settings));
   } catch {}
@@ -96,6 +101,7 @@ function catalog(games) {
 }
 function switchView(next) {
   view = next;
+  music.configure(view, settings);
   renderHome();
 }
 // A new route supersedes any pending module import on the old route.
@@ -358,17 +364,12 @@ function openPanel(reason = 'pause') {
       ${!active && !playing ? '<button class="quiet-button" id="organize">Organizar jogos · Adultos</button>' : ''}
     </div>
     <fieldset><legend>Ajustes</legend>
-    ${[
-      ['sound', 'Sons dos brinquedos'],
-      ['animate', 'Animações'],
-      ['motion', 'Movimento suave da câmera'],
-    ]
-      .map(
-        ([id, label]) =>
-          `<label>${label}<input type="checkbox" id="opt-${id}" ${settings[id] ? 'checked' : ''}></label>`,
-      )
-      .join('')}
+    <label>Música de fundo<input type="checkbox" id="opt-music" ${settings.music ? 'checked' : ''}></label>
+    <label>Volume da música<input type="range" id="music-volume" min="0" max="100" step="5" value="${Math.round(settings.musicVolume * 100)}"></label>
+    <label>Sons dos brinquedos<input type="checkbox" id="opt-sound" ${settings.sound ? 'checked' : ''}></label>
     <label>Volume dos sons<input type="range" id="volume" min="0" max="100" step="5" value="${Math.round(settings.volume * 100)}"></label>
+    <label>Animações<input type="checkbox" id="opt-animate" ${settings.animate ? 'checked' : ''}></label>
+    <label>Movimento suave da câmera<input type="checkbox" id="opt-motion" ${settings.motion ? 'checked' : ''}></label>
     <label>Exploração<select id="mode"><option value="assistido">Assistida</option><option value="livre">Livre</option></select></label>
     </fieldset>
     ${room && !outside ? '<p class="pause-hint">Arraste para olhar e toque no chão para andar. As setas mostram cada brinquedo. Toque em uma janela ou pressione Esc para pausar.</p>' : ''}`;
@@ -382,9 +383,14 @@ function openPanel(reason = 'pause') {
     if (room || playing) scene?.resume(settings);
     fn?.();
   }
-  for (const id of ['sound', 'animate', 'motion']) {
+  for (const id of ['music', 'sound', 'animate', 'motion']) {
     byId('opt-' + id).onchange = (e) => {
       settings[id] = e.target.checked;
+      if (id === 'music') {
+        save();
+        music.unlock();
+        return;
+      }
       if (id === 'animate' && active) {
         const game = byId('game-board').firstElementChild;
         if (game) {
@@ -400,6 +406,11 @@ function openPanel(reason = 'pause') {
       save();
     };
   }
+  byId('music-volume').oninput = (e) => {
+    settings.musicVolume = Number(e.target.value) / 100;
+    save();
+    music.unlock();
+  };
   byId('volume').oninput = (e) => {
     settings.volume = Number(e.target.value) / 100;
     save();
@@ -479,6 +490,14 @@ if (new URLSearchParams(location.search).get('jogo') === 'mestre-mandou') {
       retry.focus();
     });
 } else {
+  onNarration(music.narrating);
+  music.show(!document.hidden);
+  for (const event of ['click', 'keydown', 'pointerup']) {
+    window.addEventListener(event, (e) => {
+      if (e.isTrusted) music.unlock();
+    }, true);
+  }
+  window.addEventListener('pageshow', () => music.show(!document.hidden));
   window.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !byId('evolui-loading').hidden || document.querySelector('dialog[open]')) return;
     e.preventDefault();
@@ -487,9 +506,11 @@ if (new URLSearchParams(location.search).get('jogo') === 'mestre-mandou') {
     else switchView('room');
   });
   window.addEventListener('pagehide', () => {
+    music.show(false);
     silence();
   });
   document.addEventListener('visibilitychange', () => {
+    music.show(!document.hidden);
     if (document.hidden) silence();
   });
   renderHome();

@@ -18,6 +18,8 @@ test('a sala começa silenciosa e guarda cada preferência separadamente', () =>
     animate: false,
     motion: false,
     volume: 0.5,
+    music: false,
+    musicVolume: 0.2,
     sound: false,
   });
   assert.deepEqual(roomSettings({ sound: true, animate: true, motion: 'yes', mode: 'livre' }), {
@@ -26,6 +28,8 @@ test('a sala começa silenciosa e guarda cada preferência separadamente', () =>
     animate: true,
     motion: false,
     volume: 0.5,
+    music: false,
+    musicVolume: 0.2,
     sound: true,
   });
 });
@@ -74,4 +78,15 @@ test('as placas ficam acima dos controles nas vistas assistidas', () => {
       const bottom = 0.5 + (0.5 * Math.tan(Math.atan2(1.688, depth) + p.pitch)) / f;
       assert.ok(bottom <= 0.825, s.id + ' – ' + aspect + ' – ' + bottom);
     }
+});
+
+test('música e efeitos têm volumes e preferências independentes', () => {
+  const saved = roomSettings({ music: true, musicVolume: 0, sound: false, volume: 0.8 });
+  assert.equal(saved.music, true);
+  assert.equal(saved.musicVolume, 0);
+  assert.equal(saved.sound, false);
+  assert.equal(saved.volume, 0.8);
+  assert.equal(roomSettings({ musicVolume: 4 }).musicVolume, 1);
+  assert.equal(roomSettings({ musicVolume: -1 }).musicVolume, 0);
+  assert.equal(roomSettings({ musicVolume: NaN }).musicVolume, 0.2);
 });
