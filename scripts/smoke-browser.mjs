@@ -71,7 +71,14 @@ try {
     }
   };
   const tap = async (k) => {
-    const box = await key(k).boundingBox();
+    // A speech error can replace the controls between locating and measuring a button.
+    // Reacquire the same target once, before sending any touch.
+    const target = key(k);
+    let box = await target.boundingBox();
+    if (!box) {
+      await target.waitFor({ state: 'visible' });
+      box = await target.boundingBox();
+    }
     assert(box, k);
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
   };
@@ -305,7 +312,14 @@ try {
   for (const id of allIds) {
     await alt.page.locator('[data-game="' + id + '"]').tap();
     if (garden.find(g=>g.id===id)?.family) {
-      await alt.page.locator('.atlas-board button').first().waitFor();
+      await alt.page.locator('.atlas-board button:visible').first().waitFor();
+      if (id === 'quitanda') {
+        const coin = alt.page.locator('.atlas-board [data-token="0"]');
+        assert(await coin.isVisible());
+        assert(await coin.isEnabled());
+        await coin.tap();
+        assert.equal(await alt.page.locator('.ct-total').textContent(), 'Total 1');
+      }
       await alt.page.locator('.atlas-top [data-act=back]').tap();
       continue;
     }

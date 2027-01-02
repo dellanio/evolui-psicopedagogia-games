@@ -1,0 +1,268 @@
+@font-face {
+  font-family: Fredoka;
+  src: url('/imitar/fredoka-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+.imitar {
+  --teal: #006963;
+  width: 100%;
+  height: 100dvh;
+  min-height: 340px;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  font:
+    600 min(2.15vw, 4.3vh) / 1.25 Fredoka,
+    sans-serif;
+  letter-spacing: 0.02em;
+  color: #142f4b;
+  text-align: center;
+}
+.imitar section {
+  position: relative;
+  overflow: hidden;
+  background: #fae2c6 url('/imitar/sala.webp') center / 100% 100% no-repeat;
+}
+.imitar :where(.brand, .progress, h1) {
+  position: absolute;
+  top: 3%;
+  margin: 0;
+  padding: 0.42em 0.82em;
+  background: #fffaf0db;
+  border: 2px solid #fffaf0ba;
+  border-radius: 2em;
+  box-shadow: 0 0.26em 0.68em #70422224;
+  backdrop-filter: blur(7px);
+}
+.imitar h1 {
+  left: 50%;
+  translate: -50%;
+  font: inherit;
+  font-size: min(2.45vw, 4.45vh);
+  border-radius: 0.84em;
+  padding: 0.27em 0.9em 0.34em;
+  white-space: nowrap;
+}
+.imitar h1 span {
+  display: block;
+  color: var(--teal);
+  font-size: 1.42em;
+}
+.imitar .ended h1 span {
+  font-size: 1.18em;
+}
+.imitar .brand {
+  left: 1.6%;
+  padding-inline: 1.55em;
+  line-height: 0.96;
+}
+.imitar .brand::before,
+.imitar .brand::after {
+  content: '';
+  position: absolute;
+  top: 46%;
+  width: 0.56em;
+  height: 0.17em;
+  border-radius: 1em;
+  background: var(--teal);
+  box-shadow:
+    0.08em -0.38em var(--teal),
+    0.08em 0.38em var(--teal);
+}
+.imitar .brand::before {
+  left: 0.57em;
+}
+.imitar .brand::after {
+  right: 0.57em;
+  transform: scaleX(-1);
+}
+.imitar .progress {
+  right: 1.6%;
+  top: 5%;
+  font-size: 0.94em;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+.imitar .progress span {
+  display: flex;
+  gap: 0.2em;
+}
+.imitar .progress i {
+  width: 0.46em;
+  height: 0.46em;
+  background: #cbc6bc;
+  border-radius: 50%;
+}
+.imitar .progress .filled {
+  background: #00867e;
+}
+.imitar .stage {
+  position: absolute;
+  inset: max(20%, min(11.4vw, 22.8vh)) 0 15%;
+}
+.imitar canvas {
+  display: block;
+  margin: auto;
+}
+.imitar button {
+  display: flex;
+  gap: 0.45em;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: inherit;
+  min-height: 48px;
+  border-radius: 99px;
+  padding: 0.48em 0.78em;
+  white-space: nowrap;
+}
+.imitar .listen {
+  position: absolute;
+  bottom: 4.4%;
+  left: 50%;
+  translate: -50%;
+  font-size: max(18px, 1.18em);
+  padding: 0.38em 0.95em;
+  background: linear-gradient(#00877f, #006c68);
+  box-shadow:
+    0 0.12em #005955,
+    0 0.3em 0.55em #49331e42,
+    inset 0 2px 5px #ffffff57;
+  color: white;
+}
+.imitar .listen svg {
+  width: 1.28em;
+}
+.imitar .ended svg {
+  display: none;
+}
+.imitar .speaking svg {
+  color: #ffdf92;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='off']) .imitar .speaking svg path:last-child {
+    animation: imitar-sound 0.7s ease-in-out infinite alternate;
+  }
+}
+@keyframes imitar-sound {
+  to {
+    opacity: 0.28;
+  }
+}
+.imitar footer {
+  background: #f7f5ef;
+  color: inherit;
+  font: inherit;
+  margin: 0;
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr 1.15fr 1.35fr auto;
+  padding: max(10px, 1.05vw) 3vw max(12px, 1.05vw, env(safe-area-inset-bottom));
+  gap: 1.7vw;
+}
+.imitar strong {
+  font-weight: inherit;
+  border-right: 2px solid #d5d2cd;
+  padding: 0.2em 1em 0.2em 0;
+}
+.imitar footer svg {
+  width: 1.16em;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.imitar footer button {
+  border: 2px solid #b5d5b9;
+  background: #dcf1db;
+  color: #266541;
+}
+.imitar footer button:nth-of-type(2) {
+  border-color: #edcd8c;
+  background: #ffeac0;
+  color: #815212;
+}
+.imitar footer button:nth-of-type(3) {
+  border-color: #d1d1cf;
+  background: #e9e9e7;
+  color: #34445a;
+}
+.imitar footer button:last-child {
+  background: transparent;
+  color: #606467;
+  border-color: transparent;
+  margin-left: 2vw;
+}
+.imitar footer button:last-child svg {
+  fill: currentColor;
+  width: 0.95em;
+}
+.imitar .unavailable {
+  display: grid;
+  place-content: center;
+  padding: 0 15%;
+}
+@media (max-aspect-ratio: 6/5) {
+  .imitar {
+    font-size: clamp(17px, 4vw, 30px);
+  }
+  .imitar section {
+    background-image: url('/imitar/sala-retrato.webp');
+  }
+  .imitar h1 {
+    top: 14%;
+    font-size: min(4.9vw, 3.8vh);
+  }
+  .imitar .stage {
+    inset: 30% 0 15%;
+  }
+  .imitar footer {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 10px;
+  }
+  .imitar strong {
+    display: none;
+  }
+  .imitar footer button {
+    font-size: min(4.4vw, 1em);
+    padding-inline: 3px;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .imitar footer {
+    padding: 5px 1vw;
+    gap: 1vw;
+  }
+  .imitar .listen {
+    bottom: 14px;
+    padding-block: 2px;
+  }
+  .imitar .stage {
+    inset: 26% 0 max(16%, 58px);
+  }
+}
+@media (min-aspect-ratio: 17/10) {
+  .imitar .stage {
+    inset: 24% 0 max(17%, 61px);
+  }
+}
+#evolui-loading.imitar-loading {
+  background: radial-gradient(ellipse at 50% 25%, #fffaf0, #ffdfbc 70%, #f5c99e);
+  font-family: Fredoka, ui-rounded, sans-serif;
+  color: #142f4b;
+}
+#evolui-loading.imitar-loading strong {
+  color: #142f4b;
+  font:
+    600 clamp(2rem, 6vw, 4rem) / 1.1 Fredoka,
+    ui-rounded,
+    sans-serif;
+}
+#evolui-loading.imitar-loading p {
+  max-width: 32ch;
+  margin-inline: auto;
+}
