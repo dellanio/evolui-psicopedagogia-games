@@ -469,7 +469,24 @@ function openPanel(reason = 'pause') {
   if (playing) byId('back-to-room').onclick = () => leave(() => scene.exit());
   if (active) byId('back-to-room').onclick = () => leave(() => switchView('room'));
 }
+music.show(!document.hidden);
+for (const event of ['click', 'keydown', 'pointerup']) {
+  window.addEventListener(event, (e) => {
+    if (e.isTrusted) music.unlock();
+  }, true);
+}
+window.addEventListener('pageshow', () => music.show(!document.hidden));
+window.addEventListener('pagehide', () => {
+  music.show(false);
+  silence();
+});
+document.addEventListener('visibilitychange', () => {
+  music.show(!document.hidden);
+  if (document.hidden) silence();
+});
+
 if (new URLSearchParams(location.search).get('jogo') === 'mestre-mandou') {
+  music.configure('panel', settings);
   const loading = beginLoading('Preparando o dinossauro…', { immediate: true });
   const panel = byId('evolui-loading');
   panel.classList.add('imitar-loading');
@@ -481,7 +498,7 @@ if (new URLSearchParams(location.search).get('jogo') === 'mestre-mandou') {
     location.reload();
   };
   import('./imitar/game.mjs')
-    .then(({ play }) => play(app, loading))
+    .then(({ play }) => play(app, loading, music))
     .catch((error) => {
       loading.set(error.message.includes('WebGL') ? 'Para ver o dinossauro, use um navegador com WebGL 2.' : 'Não foi possível carregar o dinossauro. Confira a conexão e tente de novo.');
       panel.querySelector('.groove').hidden = true;
@@ -491,27 +508,12 @@ if (new URLSearchParams(location.search).get('jogo') === 'mestre-mandou') {
     });
 } else {
   onNarration(music.narrating);
-  music.show(!document.hidden);
-  for (const event of ['click', 'keydown', 'pointerup']) {
-    window.addEventListener(event, (e) => {
-      if (e.isTrusted) music.unlock();
-    }, true);
-  }
-  window.addEventListener('pageshow', () => music.show(!document.hidden));
   window.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !byId('evolui-loading').hidden || document.querySelector('dialog[open]')) return;
     e.preventDefault();
     if (active) togglePause(true);
     else if (view === 'room') openPanel();
     else switchView('room');
-  });
-  window.addEventListener('pagehide', () => {
-    music.show(false);
-    silence();
-  });
-  document.addEventListener('visibilitychange', () => {
-    music.show(!document.hidden);
-    if (document.hidden) silence();
   });
   renderHome();
 }
