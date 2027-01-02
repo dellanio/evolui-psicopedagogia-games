@@ -5,7 +5,7 @@ import { createBridge, placeBlock, companionStep } from '../games/construcao.mjs
 // The WebGL toys and the accessible list share the original, pure game rules.
 import { createGarden, gardenAction } from '../games/jardim.mjs';
 import { createPairState, chooseCard, retryPair } from '../games/pares.mjs';
-import { createStation, placePiece } from '../games/estacao.mjs';
+import { createStation, placePiece, withPrefix } from '../games/estacao.mjs';
 import { createRoutine, placeStep } from '../games/rotina.mjs';
 import { createMercado, mercadoAction } from '../games/mercado.mjs';
 import { createHistoria, historiaAction } from '../games/emocoes.mjs';
@@ -26,12 +26,9 @@ const builders = {
 export function start(id, level, mode) {
   if (learningIds.has(id)) return createLearning(id, level);
   if (careIds.has(id)) return createCare(id, level);
-  const initial = builders[id](level);
+  let initial = builders[id](level);
   if (id === 'construcao' && mode === 'duo') initial.mode = mode;
-  if (id === 'estacao' && level === 3) {
-    // Leave a visible prefix to infer the alternating pattern.
-    initial.placements = { 'slot-0': 'piece-0', 'slot-1': 'piece-1', 'slot-2': 'piece-2' };
-  }
+  if (id === 'estacao') initial = withPrefix(initial);
   return { ...initial, level, id, done: false, phase: 'feeling' };
 }
 export function play(s, key) {

@@ -1,3 +1,4 @@
+import { esperarAbertura, isolado } from './registro/canal.mjs';
 import { imitarLink } from './imitar/catalog.mjs';
 import { modeFor } from './atlas/catalog.mjs';
 import { playAtlas } from './atlas/host.mjs';
@@ -469,6 +470,19 @@ function openPanel(reason = 'pause') {
   if (playing) byId('back-to-room').onclick = () => leave(() => scene.exit());
   if (active) byId('back-to-room').onclick = () => leave(() => switchView('room'));
 }
+let registrada = null;
+async function abrirRegistrada(abertura, emitir) {
+  if (!registrada) {
+    // Supersede whatever the free version was showing or still loading.
+    clean();
+    screenLoad?.done();
+    scene?.destroy();
+    scene = roomNode = null;
+    for (const dialog of document.querySelectorAll('dialog')) dialog.remove();
+    registrada = import('./registro/tela.mjs').then(({ telaRegistrada }) => telaRegistrada(app, music));
+  }
+  (await registrada).abrir(abertura, emitir);
+}
 music.show(!document.hidden);
 for (const event of ['click', 'keydown', 'pointerup']) {
   window.addEventListener(event, (e) => {
@@ -509,11 +523,13 @@ if (new URLSearchParams(location.search).get('jogo') === 'mestre-mandou') {
 } else {
   onNarration(music.narrating);
   window.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || !byId('evolui-loading').hidden || document.querySelector('dialog[open]')) return;
+    if (registrada || e.key !== 'Escape' || !byId('evolui-loading').hidden || document.querySelector('dialog[open]')) return;
     e.preventDefault();
     if (active) togglePause(true);
     else if (view === 'room') openPanel();
     else switchView('room');
   });
-  renderHome();
+  // Only an isolated frame can be opened by a parent page to record a game.
+  if (isolado()) esperarAbertura({ abrir: abrirRegistrada, desistir: renderHome });
+  else renderHome();
 }

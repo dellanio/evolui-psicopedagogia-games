@@ -98,6 +98,7 @@ export function mountSchool(
     mode = 'assistido',
     initial,
     animate = false,
+    registro,
   } = {},
 ) {
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'low-power' });
@@ -463,6 +464,7 @@ export function mountSchool(
     stage = openStage({
       ...active,
       outdoors,
+      registro,
       renderer,
       container,
       settings: {...getSettings(), level: info.level || getSettings().level},

@@ -53,6 +53,7 @@ const back = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M25 68Q25 2
 export function mount(root,ctx){
   const level=[1,2,3].includes(ctx?.level)?ctx.level:1;
   let state=createPairState(level);
+  const partida=ctx?.registro?.(state);
   const container=document.createElement('section');
   container.className='game-pares';
   container.dataset.motion=ctx?.settings?.motion===true?'on':'off';
@@ -71,8 +72,11 @@ export function mount(root,ctx){
     const button=document.createElement('button');
     button.type='button';
     button.className='pair-card';
+    button.dataset.card=card.id;
     button.innerHTML=`<span class="pair-card-face">${icon(card.image)}<span class="pair-label">${card.label}</span></span><span class="pair-card-back">${back}</span><span class="pair-found" hidden>Encontrado</span>`;
     button.addEventListener('click',()=>{
+      partida?.toque(state,'card:'+card.id);
+      partida?.livre();
       const next=chooseCard(state,card.id);
       if(next===state)return;
       state=next;update();
@@ -108,5 +112,7 @@ export function mount(root,ctx){
   retry.addEventListener('click',()=>{state=retryPair(state);update();ctx?.feedback?.('Escolha dois cartões para tentar de novo.');buttons[0].focus();});
   update();
   ctx?.feedback?.('Escolha um cartão para começar.');
+  partida?.pronto();
+  partida?.livre();
   return ()=>container.remove();
 }

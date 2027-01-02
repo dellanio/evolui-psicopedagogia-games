@@ -42,6 +42,7 @@ export function openStage({
   changed,
   title,
   outdoors = false,
+  registro,
 }) {
   const id = station.userData.gameId;
   const speaking = id === 'voz' || id === 'frases';
@@ -61,6 +62,12 @@ export function openStage({
   canvas.setAttribute('aria-label', title);
   const ui = controls(container, action);
   ui.layer.setAttribute('aria-label', title);
+  if (registro) {
+    // Level and restart belong to the page that opened the recorded game.
+    for (const tool of ['again', 'level']) ui.tray.querySelector('[data-tool=' + tool + ']').remove();
+    ui.tray.querySelector('[data-tool=help]').style.marginLeft = 'auto';
+    ui.tray.firstChild.setAttribute('aria-label', 'Parar');
+  }
   if (outdoors) ui.tray.firstChild.setAttribute('aria-label', 'Voltar ao jardim');
   const media = matchMedia('(prefers-reduced-motion: reduce)');
   let flight,
@@ -83,6 +90,7 @@ export function openStage({
     effect = 0,
     tip,
     activated = false;
+  const partida = registro?.(s);
   const moving = () => !outdoors && settings.motion && !media.matches,
     animated = () => settings.animate && !media.matches;
   function project() {
@@ -258,11 +266,11 @@ export function openStage({
       demo.root.visible = demoTime >= 0 && t === 1 && !closing;
     }
   }
-  function showGuide(force = false) {
+  function showGuide(force = false, ajuda = 'automatica') {
     // Requests should be available immediately, without an animated prompt.
     if ((speaking || careIds.has(id)) && !force) return;
     const token = id + s.level + (s.phase || '');
-    if (!force && seen.has(token)) return;
+    if (!force && !partida && seen.has(token)) return;
     seen.add(token);
     if (demo) {
       demo.root.removeFromParent();
@@ -272,6 +280,7 @@ export function openStage({
     demo = guide(k, s);
     camera.add(demo.root);
     demoTime = 0;
+    partida?.ajuda(ajuda);
   }
   function movement(key, miss, from) {
     if (miss) {
@@ -321,6 +330,7 @@ export function openStage({
         activated = true;
         ui.buttons.inert = false;
         ui.layer.dataset.ready = 'true';
+        partida?.pronto();
         showGuide();
       }
     }
@@ -344,12 +354,14 @@ export function openStage({
       loop(elapsed);
     }
     renderer.render(camera.parent, camera);
+    if (activated && !closing && demoTime < 0 && !effect) partida?.livre();
     if (progress < 1 || closing || (demoTime >= 0 && animated()) || effect > 0 || (loop && animated())) request();
     else prev = 0;
   }
   function action(type, key) {
     if (dead || closing || held) return;
     if (type === 'back') {
+      partida?.terminar('parou-antes');
       closing = true;
       prev = 0;
       ui.buttons.inert = true;
@@ -363,7 +375,7 @@ export function openStage({
     if (type === 'pick' && s.done && !(s.id === 'rotina' && key === 'undo')) return;
     demoTime = -1;
     if (type === 'help') {
-      showGuide(true);
+      showGuide(true, 'pedida');
       request();
       return;
     }
@@ -396,6 +408,7 @@ export function openStage({
       request();
       return;
     }
+    partida?.toque(s, key);
     const { next, miss, hint, tone } = play(s, key),
       old = s;
     const source = id === 'estacao' ? 'piece:' + s.choice : key;
