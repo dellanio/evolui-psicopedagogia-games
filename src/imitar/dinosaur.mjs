@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { polish } from './eyes.mjs';
 import { fleece } from './fleece.mjs';
 import { clipFor } from './clips.mjs';
 
@@ -54,11 +55,16 @@ export async function dinosaur(stage) {
   const { scene: toy, animations } = await loader.loadAsync('/imitar/pelucia.glb');
   // The separate eye mesh moves through the plush to blink. Keep the
   // original timing, but avoid holding the pupils halfway inside the face.
+  // GLTFLoader shares one weights array across the eye materials.
+  // Remapping that array repeatedly would turn partial blinks into abrupt cuts.
+  const remapped = new Set();
   for (const clip of animations) {
     for (const track of clip.tracks) {
       if (!track.name.endsWith('.morphTargetInfluences') || track.getValueSize() !== 1) continue;
+      if (remapped.has(track.values)) continue;
+      remapped.add(track.values);
       for (let i = 0; i < track.values.length; i++) {
-        track.values[i] = T.MathUtils.smoothstep(track.values[i], 0.44, 0.75);
+        track.values[i] = T.MathUtils.smoothstep(track.values[i], 0.44, 0.68);
       }
     }
   }
@@ -67,9 +73,18 @@ export async function dinosaur(stage) {
   for (const id of [0, 1, 2, 3, 4, 'complete', 'incomplete']) {
     if (!actions.has(clipFor(id))) throw new Error('Animação ausente');
   }
+  // Multi-material glTF primitives inherit the quantization transform from
+  // a parent group. Capture the full hierarchy before scaling for the stage.
+  toy.updateMatrixWorld(true);
+  const openness = { value: 0 };
+  let eyes;
   toy.traverse((child) => {
     if (!child.isMesh) return;
-    if (child.material.map) fleece(child.material);
+    if (child.material.map) fleece(child, openness);
+    if (child.morphTargetDictionary?.EyesOpen === 0) {
+      eyes = child;
+      polish(child);
+    }
     child.frustumCulled = false;
     child.castShadow = child.receiveShadow = true;
   });
@@ -202,6 +217,7 @@ export async function dinosaur(stage) {
         ring.material.opacity = (0.1 + 0.75 * contact) * (1 - (i % 4) * 0.17);
       });
     if (stars.visible) stars.position.y = 0.26 * pulse;
+    openness.value = eyes?.morphTargetInfluences[0] ?? 0;
     ground();
     renderer.render(scene, camera);
   }
