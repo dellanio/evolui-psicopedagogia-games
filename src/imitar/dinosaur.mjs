@@ -54,11 +54,16 @@ export async function dinosaur(stage) {
   const { scene: toy, animations } = await loader.loadAsync('/imitar/pelucia.glb');
   // The separate eye mesh moves through the plush to blink. Keep the
   // original timing, but avoid holding the pupils halfway inside the face.
+  // GLTFLoader shares one weights array across the four eye materials.
+  // Remapping that array repeatedly would turn partial blinks into abrupt cuts.
+  const remapped = new Set();
   for (const clip of animations) {
     for (const track of clip.tracks) {
       if (!track.name.endsWith('.morphTargetInfluences') || track.getValueSize() !== 1) continue;
+      if (remapped.has(track.values)) continue;
+      remapped.add(track.values);
       for (let i = 0; i < track.values.length; i++) {
-        track.values[i] = T.MathUtils.smoothstep(track.values[i], 0.44, 0.75);
+        track.values[i] = T.MathUtils.smoothstep(track.values[i], 0.44, 0.68);
       }
     }
   }
