@@ -63,7 +63,7 @@ export function openStage({
   const ui = controls(container, action);
   ui.layer.setAttribute('aria-label', title);
   if (registro) {
-    // Level and restart belong to the page that opened the recorded game.
+    // Level and restart belong to the page that opened the game.
     for (const tool of ['again', 'level']) ui.tray.querySelector('[data-tool=' + tool + ']').remove();
     ui.tray.querySelector('[data-tool=help]').style.marginLeft = 'auto';
     ui.tray.firstChild.setAttribute('aria-label', 'Parar');
@@ -270,7 +270,7 @@ export function openStage({
     // Requests should be available immediately, without an animated prompt.
     if ((speaking || careIds.has(id)) && !force) return;
     const token = id + s.level + (s.phase || '');
-    if (!force && !partida && seen.has(token)) return;
+    if (!force && !registro && seen.has(token)) return;
     seen.add(token);
     if (demo) {
       demo.root.removeFromParent();

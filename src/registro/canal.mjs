@@ -7,45 +7,50 @@ const campos = (valor, nomes) =>
   Object.keys(valor).sort().join() === [...nomes].sort().join();
 const nomesDosAjustes = ['som', 'musica', 'movimento', 'voz', 'travarNivel'];
 
+// Duas formas, e só elas: com registro (formato e partida) ou sem registro (nenhum
+// dos dois). Uma partida presente e inválida é recusada, nunca lida como sem registro.
 // Campo a mais também recusa: nome, idade ou credencial não entram por engano.
 export function validarAbertura(dados) {
-  if (!campos(dados, ['formato', 'partida', 'jogo', 'nivel', 'ajustes'])) return null;
+  const comum = ['jogo', 'nivel', 'ajustes'];
+  const comRegistro = campos(dados, ['formato', 'partida', ...comum]);
+  if (!comRegistro && !campos(dados, comum)) return null;
   const { formato, partida, jogo, nivel, ajustes } = dados;
-  if (formato !== 1 || typeof partida !== 'string' || !uuid.test(partida)) return null;
+  if (comRegistro && (formato !== 1 || typeof partida !== 'string' || !uuid.test(partida))) return null;
   if (typeof jogo !== 'string' || !Object.hasOwn(versoesDoConteudo, jogo) || ![1, 2, 3].includes(nivel)) return null;
   if (!campos(ajustes, nomesDosAjustes)) return null;
   if (!nomesDosAjustes.every((nome) => typeof ajustes[nome] === 'boolean')) return null;
   // Nesta fase o nível só muda por uma nova abertura da página pai.
   if (!ajustes.travarNivel) return null;
-  return { formato, partida, jogo, nivel, ajustes: { ...ajustes } };
+  return { ...(comRegistro && { formato, partida }), jogo, nivel, ajustes: { ...ajustes } };
 }
 
 // Uma moldura com allow-same-origin teria acesso à página pai. Nela não há registro.
 export const isolado = (janela = window) => janela.parent !== janela && janela.origin === 'null';
 
-// Espera uma abertura da página pai, servida do mesmo endereço que o jogo. Depois
-// dela, só o canal recebido conta. `desistir` corre se nenhuma chegar a tempo,
-// mas uma abertura atrasada ainda vale: melhor trocar de tela do que perder o registro.
+// Espera uma abertura da página pai, servida do mesmo endereço que o jogo. O conteúdo
+// diz se há registro: `abrir` recebe `emitir` nulo quando não há. Uma abertura com
+// registro precisa de uma porta; depois da primeira porta, só ela conta. `desistir`
+// corre se nenhuma abertura chegar a tempo, mas uma atrasada ainda vale.
 export function esperarAbertura({ abrir, desistir, janela = window, prazo = 1000 }) {
   let relogio;
   const endereco = new URL(janela.location.href).origin;
+  const usadas = new Set();
+  function atender(dados, porta) {
+    const abertura = validarAbertura(dados);
+    if (!abertura || (abertura.partida && (!porta || usadas.has(abertura.partida)))) return false;
+    if (abertura.partida) usadas.add(abertura.partida);
+    abrir(abertura, abertura.partida ? (mensagem) => porta.postMessage(mensagem) : null);
+    return true;
+  }
   function receber(evento) {
-    if (evento.source !== janela.parent || evento.origin !== endereco || evento.ports.length !== 1) return;
-    const primeira = validarAbertura(evento.data);
-    if (!primeira) return;
+    if (evento.source !== janela.parent || evento.origin !== endereco || evento.ports.length > 1) return;
+    const [porta] = evento.ports;
+    if (!atender(evento.data, porta)) return;
     clearTimeout(relogio);
     janela.removeEventListener('load', contar);
+    if (!porta) return;
     janela.removeEventListener('message', receber);
-    const [porta] = evento.ports;
-    const usadas = new Set([primeira.partida]);
-    const emitir = (mensagem) => porta.postMessage(mensagem);
-    porta.onmessage = ({ data }) => {
-      const nova = validarAbertura(data);
-      if (!nova || usadas.has(nova.partida)) return;
-      usadas.add(nova.partida);
-      abrir(nova, emitir);
-    };
-    abrir(primeira, emitir);
+    porta.onmessage = ({ data }) => atender(data, porta);
   }
   function contar() {
     relogio = setTimeout(desistir, prazo);

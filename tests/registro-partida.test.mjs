@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { start } from '../src/play/rules.mjs';
+import { lerToque } from '../src/registro/regras.mjs';
 import { criarPartida, limites } from '../src/registro/partida.mjs';
 
 const ajustes = { som: false, musica: false, movimento: false, voz: false, travarNivel: true };
@@ -107,6 +108,21 @@ test('tocar antes de o exemplo terminar deixa só aquela resposta sem tempo', ()
   assert.deepEqual(jogadas().map((j) => j.respostaMs), [null, 800]);
 });
 
+test('tocar com a peça ainda em movimento deixa só aquela resposta sem tempo', () => {
+  const { partida, mesa, passa, jogadas } = abrir();
+  partida.pronto();
+  partida.livre();
+  passa(500);
+  partida.toque(com(mesa, 'fox-0'), 'card:fox-1');
+  passa(100);
+  partida.toque(com(mesa, 'owl-0'), 'card:fox-0');
+  passa(300);
+  partida.livre();
+  passa(700);
+  partida.toque(com(mesa, 'owl-0'), 'card:owl-1');
+  assert.deepEqual(jogadas().map((j) => j.respostaMs), [500, null, 700]);
+});
+
 test('a pausa durante o exemplo não apaga o tempo de depois', () => {
   const { partida, mesa, passa, jogadas } = abrir();
   partida.pronto();
@@ -183,13 +199,44 @@ for (const [nome, jogo, nivel, mudanca, chave, alvo, resultado, tipoDeErro] of [
     assert.equal(saida.at(-1).alvos.reduce((soma, a) => soma + a.tentativas, 0), tentativa ? 1 : 0);
   });
 
-test('forma só vale quando a cor está certa', () => {
-  const mesa = start('estacao', 2);
-  const slots = mesa.slots.map((s) => (s.id === 'slot-2' ? { ...s, color: 'blue' } : s));
-  const { partida, jogadas } = abrir('estacao', 2, { ...mesa, slots });
+for (const [nivel, peca, encaixe] of [[2, 'piece-0', 'slot-2'], [3, 'piece-3', 'slot-4']])
+  test(`na Estação ${nivel}, forma só vale quando a cor está certa`, () => {
+    const mesa = { ...start('estacao', nivel), choice: peca };
+    const { shape, color } = mesa.pieces.find((p) => p.id === peca);
+    const outra = ['circle', 'triangle', 'square'].find((s) => s !== shape);
+    for (const [forma, cor, tipo] of [[outra, color, 'forma'], [outra, 'outra', 'indefinido'], [shape, 'outra', 'indefinido']]) {
+      const slots = mesa.slots.map((s) => (s.id === encaixe ? { ...s, shape: forma, color: cor } : s));
+      const { partida, jogadas } = abrir('estacao', nivel, { ...mesa, slots });
+      partida.pronto();
+      partida.toque({ ...mesa, slots }, 'slot:' + encaixe);
+      assert.equal(jogadas()[0].tipoDeErro, tipo, forma + ' ' + cor);
+    }
+  });
+
+test('acerto depois de um erro tem tempo quando o exemplo já terminou', () => {
+  const { partida, mesa, passa, jogadas } = abrir();
   partida.pronto();
-  partida.toque({ ...mesa, slots, choice: 'piece-0' }, 'slot:slot-2');
-  assert.equal(jogadas()[0].tipoDeErro, 'forma');
+  partida.livre();
+  passa(300);
+  partida.toque(com(mesa, 'fox-0'), 'card:owl-0');
+  partida.ajuda('automatica');
+  passa(2850);
+  partida.livre();
+  passa(1200);
+  partida.toque(com(mesa, 'fox-0'), 'card:fox-1');
+  assert.deepEqual(jogadas().map((j) => j.respostaMs), [300, 1200]);
+});
+
+test('ordem existe só no contrato: nenhum toque destes dois jogos gera esse tipo', () => {
+  const vistos = new Set();
+  for (const nivel of [1, 2, 3]) {
+    const pares = start('pares', nivel);
+    for (const a of pares.cards) for (const b of pares.cards) vistos.add(lerToque('pares', com(pares, a.id), 'card:' + b.id)?.tipoDeErro);
+    const estacao = start('estacao', nivel);
+    for (const p of estacao.pieces) for (const s of estacao.slots) vistos.add(lerToque('estacao', { ...estacao, choice: p.id }, 'slot:' + s.id)?.tipoDeErro);
+  }
+  vistos.delete(undefined);
+  assert.deepEqual([...vistos].sort(), ['figura', 'forma', 'indefinido']);
 });
 
 test('peças que já vêm no lugar ficam fora do resumo', () => {

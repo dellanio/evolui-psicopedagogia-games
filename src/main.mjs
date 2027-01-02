@@ -529,7 +529,7 @@ if (new URLSearchParams(location.search).get('jogo') === 'mestre-mandou') {
     else if (view === 'room') openPanel();
     else switchView('room');
   });
-  // Only an isolated frame can be opened by a parent page to record a game.
+  // Only an isolated frame can be opened by a parent page, with or without a record.
   if (isolado()) esperarAbertura({ abrir: abrirRegistrada, desistir: renderHome });
   else renderHome();
 }

@@ -1,4 +1,5 @@
-// O jogo registrado: uma atividade só, com nível e ajustes da página pai.
+// O jogo aberto pela página pai: uma atividade só, com nível e ajustes dela.
+// Sem registro, a tela é a mesma e `emitir` é nulo: nada é contado nem enviado.
 // Sem links, sem estantes, sem preferências lidas ou gravadas.
 import { beginLoading } from '../loading.mjs';
 import { symbol } from '../play/controls.mjs';
@@ -34,8 +35,11 @@ export function telaRegistrada(app, music) {
       scene = null,
       desmontar = null,
       painel = null,
-      fechada = false;
+      fechada = false,
+      jogando = false;
     const registro = (caminho) => (mesa) => {
+      jogando = true;
+      if (!emitir) return null;
       partida = criarPartida({ abertura, caminho, mesa, emitir });
       const { pronto } = partida;
       // Uma página que já abriu escondida começa em pausa.
@@ -47,7 +51,7 @@ export function telaRegistrada(app, music) {
     };
     const oculta = () => partida?.[document.hidden ? 'pausar' : 'retomar']('tela-oculta');
     const tecla = (e) => {
-      if (e.key !== 'Escape' || painel || !partida) return;
+      if (e.key !== 'Escape' || painel || !jogando) return;
       e.preventDefault();
       pausar();
     };

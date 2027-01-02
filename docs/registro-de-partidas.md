@@ -2,7 +2,15 @@
 
 Contrato entre a página que abre um jogo (a página pai) e o jogo dentro de uma moldura isolada. Fase 1: **Oficina dos Pares** e **Estação das Formas**. Todos os exemplos são fictícios.
 
-Sem uma abertura válida, o jogo é o de sempre: escola, lista, preferências, e nada é enviado.
+Há três jeitos de o jogo abrir:
+
+| Modo | Quando | Tela | O que sai |
+| --- | --- | --- | --- |
+| Com registro | abertura válida com `formato` e `partida`, e uma porta | só o jogo pedido | eventos e resumo, pela porta |
+| Sem registro | abertura válida só com `jogo`, `nivel` e `ajustes` | a mesma do modo com registro | nada, nem `pronto` |
+| Avulso | fora de moldura isolada, ou sem abertura válida | escola, lista e preferências, como sempre | nada |
+
+O que separa os modos é o conteúdo da abertura, nunca a presença ou a falta da porta.
 
 ## Abrir
 
@@ -29,11 +37,33 @@ O destino é `'*'` porque uma moldura isolada não tem origem com nome. Por isso
 1. está numa moldura isolada;
 2. quem mandou foi a janela pai (`event.source`), servida do mesmo endereço que o jogo (`event.origin`);
 3. veio exatamente uma porta;
-4. os campos são exatamente esses. Um campo a mais, como um nome, também recusa.
+4. os campos são exatamente esses. Campo a mais, como um nome, ou a menos também recusa.
 
-Abertura recusada não recebe resposta. Se o `pronto` não chegar, a página pai deve avisar que **aquela partida não está sendo registrada**.
+Abertura recusada não recebe resposta, e o jogo fica como avulso, com a escola à mostra. Se o `pronto` não chegar, a página pai deve avisar que **aquela partida não está sendo registrada**.
 
 Tudo depois disso passa só pelo canal. Para trocar de nível ou recomeçar, mande outra abertura, com outro ID, pela mesma porta: o jogo encerra a partida atual (`parou-antes`) e começa a nova. ID repetido é ignorado.
+
+### Sem registro
+
+A página pai manda só isto, pela janela:
+
+```js
+moldura.contentWindow.postMessage(abertura, '*');
+```
+
+```json
+{
+  "jogo": "estacao",
+  "nivel": 2,
+  "ajustes": { "som": false, "musica": false, "movimento": false, "voz": false, "travarNivel": true }
+}
+```
+
+Valem as conferências 1, 2 e 4. Nem `formato` nem `partida` podem estar presentes: `partida` vazia, `null`, `undefined` ou inválida é recusada, e não vira jogo sem registro. Mandar uma porta não é erro e não muda o modo: nada sai por ela.
+
+O jogo não conta a partida, não emite evento nem resumo e não avisa que abriu. Para trocar de nível ou de jogo, mande outra abertura. Se uma porta já foi entregue, mande por ela, porque a janela deixa de ser ouvida. Uma abertura com registro também pode vir depois, e o contrário também.
+
+### Ajustes
 
 `travarNivel` precisa ser `true` nesta fase. `voz` é aceito, mas estes dois jogos não têm fala. `movimento` liga a animação das peças e da câmera, e respeita a opção do aparelho de reduzir movimento.
 
@@ -64,7 +94,7 @@ Fechar a moldura não gera `fim` nem resumo, e às vezes gera uma última `pausa
 | Estação 1 | `forma` |
 | Estação 2 e 3 | `forma` se a cor está certa; senão `indefinido`, porque não há tipo para cor |
 
-Com as peças atuais da Estação 2 e 3 não existe um erro só de forma, então na prática o valor é sempre `indefinido`. `ordem` está reservado para jogos de sequência.
+Com as peças atuais da Estação 2 e 3 não existe um erro só de forma, então na prática o valor é sempre `indefinido`. `ordem` existe só neste contrato, para futuros jogos de sequência: **a Oficina dos Pares e a Estação das Formas nunca emitem `ordem`**.
 
 **`respostaMs`** vai do momento em que a mesa aceita a jogada, depois da animação ou do exemplo, até o toque que completa a tentativa. É `null` quando houve pausa, tela oculta ou ajuda nesse intervalo, ou quando a criança tocou antes de a animação terminar.
 
@@ -110,9 +140,9 @@ Média, nota, comparação, rótulo, posição ou caminho do dedo, voz, nome, id
 
 Ao mostrar tempos, diga: **dado em observação; varia com o aparelho, o jeito de tocar e o cansaço; não mede atenção nem raciocínio**.
 
-## Durante a partida registrada
+## Na tela da criança, com ou sem registro
 
-Não há links, estantes, outras versões do jogo, ajustes, nível nem recomeço na tela da criança. Ela pode pedir exemplo, pausar e parar. Parar mostra uma despedida, sem voltar à escola. Preferências não são lidas nem gravadas: a moldura isolada nem tem acesso ao armazenamento.
+Não há links, estantes, outras versões do jogo, ajustes, nível nem recomeço. Ela pode pedir exemplo, pausar e parar. Parar mostra uma despedida, sem voltar à escola. Depois da abertura, preferências não são lidas nem gravadas. Antes dela também não há como: a moldura isolada não tem acesso ao armazenamento.
 
 ## Pacote
 

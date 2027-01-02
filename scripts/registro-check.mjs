@@ -17,7 +17,7 @@ const quieto = { som: false, musica: false, movimento: false, voz: false, travar
 // Uma página pai mínima. `recebidas` é o canal; `soltas`, tudo que vier por fora dele.
 // O navegador reclama de foco sem gesto, porque aqui os toques são simulados.
 const esperados = /focus-without-user-activation|Blocked autofocusing/;
-async function abrirPai({ semWebGL = false, sandbox = 'allow-scripts', viewport = { width: 1180, height: 820 } } = {}) {
+async function abrirPai({ semWebGL = false, preferencias = false, sandbox = 'allow-scripts', viewport = { width: 1180, height: 820 } } = {}) {
   const contexto = await navegador.newContext({ viewport, reducedMotion: 'no-preference' });
   if (semWebGL)
     await contexto.addInitScript(() => {
@@ -26,6 +26,32 @@ async function abrirPai({ semWebGL = false, sandbox = 'allow-scripts', viewport 
         return String(tipo).startsWith('webgl') ? null : original.call(this, tipo, ...resto);
       };
     });
+  // Um armazenamento que funciona e já tem preferências, para provar que elas não
+  // são usadas. Sem isto a moldura isolada nem consegue abrir o armazenamento.
+  if (preferencias)
+    await contexto.addInitScript((dados) => {
+      window.acessos = [];
+      const falso = {
+        getItem: (nome) => (acessos.push('ler ' + nome), nome === 'evolui-settings' ? dados : null),
+        setItem: (nome) => { acessos.push('gravar ' + nome); },
+      };
+      Object.defineProperty(window, 'localStorage', { configurable: true, get: () => falso });
+    }, JSON.stringify({ level: 3, motion: true, animate: true, sound: true, music: true }));
+  // A cena só pede quadros enquanto algo se mexe: conta os pedidos para saber que parou.
+  await contexto.addInitScript(() => {
+    const { requestAnimationFrame: pedir, cancelAnimationFrame: cancelar } = window;
+    window.pendentes = new Set();
+    window.ultimoQuadro = 0;
+    window.requestAnimationFrame = (fn) => {
+      const id = pedir.call(window, (t) => {
+        pendentes.delete(id);
+        try { fn(t); } finally { window.ultimoQuadro = performance.now(); }
+      });
+      pendentes.add(id);
+      return id;
+    };
+    window.cancelAnimationFrame = (id) => { pendentes.delete(id); cancelar.call(window, id); };
+  });
   const pagina = await contexto.newPage();
   const erros = [], pedidos = [];
   pagina.on('pageerror', (e) => erros.push(e.message));
@@ -56,6 +82,13 @@ async function abrirPai({ semWebGL = false, sandbox = 'allow-scripts', viewport 
       }
       return abertura.partida;
     };
+    // Manda qualquer coisa pela janela, com zero ou mais portas.
+    window.mandar = (dados, portas = 0) => {
+      const canais = Array.from({ length: portas }, () => new MessageChannel());
+      for (const c of canais) c.port1.onmessage = (e) => recebidas.push(e.data);
+      moldura.contentWindow.postMessage(dados, '*', canais.map((c) => c.port2));
+      window.ultimaPorta = canais[0]?.port1;
+    };
   }, { endereco, sandbox });
   await pagina.evaluate(() => carregada);
   const quadro = pagina.frames()[1];
@@ -69,6 +102,16 @@ async function abrirPai({ semWebGL = false, sandbox = 'allow-scripts', viewport 
       await espera((n) => recebidas.filter((m) => m.tipo === 'pronto').length > n, antes);
       return id;
     },
+    mandar: (dados, portas) => pagina.evaluate((a) => mandar(...a), [dados, portas]),
+    parada: () => quadro.waitForFunction(() => ultimoQuadro && !pendentes.size && performance.now() - ultimoQuadro > 400, null, { timeout: 45000, polling: 100 }),
+    // Sem registro não há `pronto`: quem espera olha a tela.
+    naTela: (nivel, jogo) => quadro.waitForFunction(([jogo, nivel]) => {
+      const tem = (tipo, id) => !!document.querySelector(`[data-key="${tipo}:${id}"], #game-board [data-${tipo}="${id}"]`);
+      const visto = jogo === 'pares'
+        ? (tem('card', 'door-0') ? 3 : tem('card', 'bee-0') ? 2 : tem('card', 'fox-0') ? 1 : 0)
+        : (tem('slot', 'slot-5') ? 3 : tem('slot', 'slot-3') ? 2 : tem('slot', 'slot-0') ? 1 : 0);
+      return visto === nivel && !!document.querySelector('.toy-controls[data-ready=true], .registro-lista');
+    }, [jogo, nivel], { timeout: 45000 }),
     resumo: (id) => espera((id) => recebidas.find((m) => m.partida === id), id).then((r) => r.jsonValue()),
     // Espera dois quadros entre toques, para a mesa voltar a aceitar jogada.
     tocar: (lista) => quadro.evaluate(async (lista) => {
@@ -251,6 +294,130 @@ const bordas = {
     await pai.tocar(chaves('pares', 'f0 f1 o0 o1'));
     assert.equal((await pai.resumo(id)).comoTerminou, 'completa');
     assert.deepEqual(await pai.pagina.evaluate(() => soltas), []);
+    return pai;
+  },
+  ...Object.fromEntries(['pares', 'estacao'].flatMap((jogo) => ['cena', 'lista'].map((caminho) => [
+    `sem registro: ${jogo} na ${caminho}`,
+    async () => {
+      const pai = await abrirPai({ semWebGL: caminho === 'lista', preferencias: true });
+      const acessos = () => pai.quadro.evaluate(() => acessos.length);
+      const antes = await acessos();
+      for (const nivel of [1, 2, 3]) {
+        // Com ou sem porta, o que vale é o conteúdo da abertura.
+        await pai.mandar({ jogo, nivel, ajustes: quieto }, nivel === 2 && caminho === 'cena' ? 1 : 0);
+        await pai.naTela(nivel, jogo);
+        assert.equal(await pai.quadro.evaluate(() => document.documentElement.dataset.motion), 'off');
+        const visiveis = await pai.quadro.evaluate(() => [...document.querySelectorAll('a[href], select, input, [data-tool], [data-game], .game-actions button')]
+          .filter((e) => e.checkVisibility() && !e.matches('.skip')).map((e) => e.dataset.tool || e.id || e.outerHTML));
+        assert.deepEqual(visiveis.sort(), caminho === 'cena' ? ['back', 'help', 'pause'] : ['pause-game', 'stop-list']);
+        await pai.clicar(caminho === 'cena' ? '[data-tool=pause]' : '#pause-game');
+        assert.equal(await pai.quadro.locator('#room-panel a, #room-panel input, #room-panel select').count(), 0);
+        await pai.clicar('#resume-game');
+        if (caminho === 'cena') await pai.clicar('[data-tool=help]');
+        await pai.tocar(chaves(jogo, {
+          pares: ['f0 o0 f0 f1 o0 o1', 'f0 f1 o0 o1 b0 b1', 'c0 c1 t0 t1 d0 d1'],
+          estacao: ['0 >1 >0 1 >1 2 >2', '0 >0 1 >1 2 >2 3 >3', '3 >3 4 >4 5 >5'],
+        }[jogo][nivel - 1]));
+        // Um caminho trocou de porta: a próxima abertura vai por ela.
+        if (nivel === 2 && caminho === 'cena') {
+          await pai.pagina.evaluate((a) => ultimaPorta.postMessage(a), { jogo, nivel: 3, ajustes: quieto });
+          await pai.naTela(3, jogo);
+          break;
+        }
+      }
+      await pai.clicar(caminho === 'cena' ? '[data-tool=back]' : '#stop-list');
+      await pai.quadro.locator('.registro-fim').waitFor();
+      assert.equal(await pai.quadro.locator('a[href]:visible:not(.skip), button:visible').count(), 0);
+      assert.equal(await acessos(), antes, 'leu ou gravou preferência');
+      await pai.pagina.waitForTimeout(200);
+      assert.deepEqual(await pai.pagina.evaluate(() => [soltas, recebidas]), [[], []]);
+      return pai;
+    },
+  ]))),
+  async 'aberturas recusadas não abrem nem respondem'() {
+    const pai = await abrirPai();
+    const base = { jogo: 'pares', nivel: 1, ajustes: quieto };
+    const registrada = { ...base, formato: 1, partida: '3f0f6c1e-7a52-4c8e-9a55-0b1d8c2e7f10' };
+    const { nivel, ...semNivel } = base;
+    for (const partida of ['', null, 'abc', 0, undefined]) {
+      for (const portas of [0, 1]) {
+        await pai.mandar({ ...base, partida }, portas);
+        await pai.mandar({ ...registrada, partida }, portas);
+      }
+    }
+    for (const dados of [semNivel, { ...base, registro: false }, { ...base, formato: 1 }, { ...base, partida: registrada.partida }, { ...base, nome: 'Fulano' }])
+      for (const portas of [0, 1]) await pai.mandar(dados, portas);
+    await pai.mandar(registrada, 0);
+    await pai.mandar(registrada, 2);
+    await pai.mandar(base, 2);
+    // Nada abriu: o jogo segue como avulso.
+    await pai.quadro.locator('#world canvas').waitFor({ timeout: 45000 });
+    await pai.quadro.locator('[data-game=pares]').waitFor({ state: 'attached', timeout: 45000 });
+    assert.deepEqual(await pai.pagina.evaluate(() => [soltas, recebidas]), [[], []]);
+    return pai;
+  },
+  async 'passa de sem registro para registrada e volta'() {
+    const pai = await abrirPai();
+    await pai.mandar({ jogo: 'pares', nivel: 1, ajustes: quieto });
+    await pai.naTela(1, 'pares');
+    await pai.tocar(chaves('pares', 'f0 f1'));
+    const id = await pai.iniciar('pares', 1);
+    await pai.tocar(chaves('pares', 'f0 f1'));
+    await pai.pagina.evaluate((a) => porta.postMessage(a), { jogo: 'estacao', nivel: 1, ajustes: quieto });
+    await pai.naTela(1, 'estacao');
+    await pai.tocar(chaves('estacao', '0 >0'));
+    const tudo = await pai.recebidas();
+    assert.deepEqual(tudo.map((m) => m.tipo ?? m.partida), ['pronto', 'ajuda', 'jogada', 'fim', id]);
+    return pai;
+  },
+  // Com animação, na cena: cada causa de tempo nulo sozinha, e o controle com tempo.
+  ...Object.fromEntries(Object.entries({
+    'nada no intervalo': [async () => {}, false],
+    'pausa pelo botão': [async (pai) => { await pai.clicar('[data-tool=pause]'); await pai.clicar('#resume-game'); }, true],
+    'tela oculta': [async (pai) => { await pai.ocultar(true); await pai.ocultar(false); }, true],
+    'ajuda pedida': [async (pai) => { await pai.clicar('[data-tool=help]'); await pai.parada(); }, true],
+  }).map(([nome, [acao, nulo]]) => ['tempo com ' + nome, async () => {
+    const pai = await abrirPai({ viewport: { width: 480, height: 360 } });
+    const id = await pai.iniciar('pares', 1, { ...quieto, movimento: true });
+    await pai.parada();
+    await acao(pai);
+    await pai.tocar(chaves('pares', 'f0 f1'));
+    await pai.clicar('[data-tool=back]');
+    const [ms] = (await pai.resumo(id)).alvos[0].respostaMs;
+    assert.equal(ms === null, nulo, String(ms));
+    return pai;
+  }])),
+  async 'tempo com exemplo visível, exemplo terminado e peça em movimento'() {
+    const pai = await abrirPai({ viewport: { width: 480, height: 360 } });
+    const id = await pai.iniciar('pares', 1, { ...quieto, movimento: true });
+    // Exemplo inicial na tela: nulo. O erro chama outro exemplo.
+    await pai.tocar(chaves('pares', 'f0 o0'));
+    // Exemplo do erro ainda na tela: nulo de novo.
+    await pai.tocar(chaves('pares', 'f0 o0'));
+    // Exemplo do erro terminado: o acerto tem tempo.
+    await pai.parada();
+    await pai.tocar(chaves('pares', 'f0'));
+    // Toca a coruja antes de qualquer quadro, com as cartas ainda em movimento: nulo.
+    await pai.quadro.evaluate((lista) => {
+      for (const chave of lista) document.querySelector(`[data-key="${chave}"]`).click();
+    }, chaves('pares', 'f1 o0'));
+    await pai.tocar(chaves('pares', 'o1'));
+    const resumo = await pai.resumo(id);
+    const jogadas = (await pai.recebidas()).filter((m) => m.tipo === 'jogada');
+    assert.deepEqual(jogadas.map((j) => [j.alvo, j.resultado, j.respostaMs === null]),
+      [['fox', 'nao-encaixou', true], ['fox', 'nao-encaixou', true], ['fox', 'encaixou', false], ['owl', 'encaixou', true]]);
+    assert.ok(resumo.alvos[0].respostaMs[2] > 0);
+    return pai;
+  },
+  async 'toques sem peça e em par encontrado não têm tempo'() {
+    // Na cena, um par encontrado nem recebe toque. Os dois casos existem na lista.
+    const pai = await abrirPai({ semWebGL: true });
+    await pai.iniciar('estacao', 1);
+    await pai.tocar(chaves('estacao', '>0'));
+    await pai.iniciar('pares', 1);
+    await pai.tocar(chaves('pares', 'f0 f1 f0'));
+    const jogadas = (await pai.recebidas()).filter((m) => ['sem-escolha', 'ocupado'].includes(m.resultado));
+    assert.deepEqual(jogadas.map((j) => [j.resultado, j.respostaMs]), [['sem-escolha', null], ['ocupado', null]]);
     return pai;
   },
   async 'moldura com acesso à página pai não registra'() {

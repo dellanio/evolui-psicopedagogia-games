@@ -76,6 +76,89 @@ test('uma abertura atrasada ainda vale', async () => {
   assert.equal(aberta.jogo, 'pares');
 });
 
+const semRegistro = (mudanca = {}) => ({ jogo: 'estacao', nivel: 2, ajustes: { ...abertura().ajustes, som: true }, ...mudanca });
+const sem = (objeto, campo) => Object.fromEntries(Object.entries(objeto).filter(([nome]) => nome !== campo));
+
+test('aceita a abertura sem registro nos dois jogos', () => {
+  for (const jogo of ['pares', 'estacao'])
+    for (const nivel of [1, 2, 3]) assert.deepEqual(validarAbertura(semRegistro({ jogo, nivel })), semRegistro({ jogo, nivel }));
+});
+for (const [nome, partida] of [['vazia', ''], ['nula', null], ['indefinida', undefined], ['que não é UUID', 'abc'], ['falsa', false], ['zero', 0]])
+  test('partida presente e ' + nome + ' é recusada, e não vira jogo sem registro', () => {
+    assert.equal(validarAbertura(semRegistro({ partida })), null);
+    assert.equal(validarAbertura(abertura({ partida })), null);
+    assert.equal(validarAbertura({ ...semRegistro({ partida }), formato: 1 }), null);
+  });
+test('partida válida sem formato é recusada', () => assert.equal(validarAbertura(semRegistro({ partida: abertura().partida })), null));
+test('formato sem partida é recusado', () => assert.equal(validarAbertura(semRegistro({ formato: 1 })), null));
+test('campo registro não existe no contrato', () => {
+  for (const registro of [true, false]) {
+    assert.equal(validarAbertura(semRegistro({ registro })), null);
+    assert.equal(validarAbertura(abertura({ registro })), null);
+  }
+});
+for (const [modo, base] of [['com registro', abertura()], ['sem registro', semRegistro()]]) {
+  for (const campo of Object.keys(base))
+    // Tirar só a partida de uma abertura registrada também deixa o formato sobrando.
+    test(`abertura ${modo} sem ${campo} é recusada`, () => assert.equal(validarAbertura(sem(base, campo)), null));
+  for (const campo of Object.keys(base.ajustes))
+    test(`abertura ${modo} sem o ajuste ${campo} é recusada`, () =>
+      assert.equal(validarAbertura({ ...base, ajustes: sem(base.ajustes, campo) }), null));
+  for (const [nome, mudanca] of [
+    ['campo extra', { nome: 'Fulano' }], ['ajuste extra', { ajustes: { ...base.ajustes, volume: true } }],
+    ['jogo desconhecido', { jogo: 'jardim' }], ['jogo nulo', { jogo: null }], ['nível 0', { nivel: 0 }], ['nível 1,5', { nivel: 1.5 }],
+    ['ajustes nulos', { ajustes: null }], ['ajuste em texto', { ajustes: { ...base.ajustes, som: 'sim' } }],
+    ['nível destravado', { ajustes: { ...base.ajustes, travarNivel: false } }],
+  ])
+    test(`abertura ${modo} com ${nome} é recusada`, () => assert.equal(validarAbertura({ ...base, ...mudanca }), null));
+}
+
+test('sem registro, com ou sem porta, abre sem dar por onde emitir', async () => {
+  for (const ports of [undefined, []]) {
+    const j = janela();
+    const abertas = [];
+    esperarAbertura({ janela: j, prazo: 1, desistir: () => assert.fail('desistiu'), abrir: (...a) => abertas.push(a) });
+    const canal = chegar(j, { data: semRegistro(), ports });
+    await new Promise((r) => setTimeout(r, 10));
+    canal.port1.close();
+    assert.deepEqual(abertas, [[semRegistro(), null]]);
+  }
+});
+test('registrada sem porta é recusada, e não vira jogo sem registro', async () => {
+  const j = janela();
+  let abriu = 0;
+  await new Promise((desistir) => {
+    esperarAbertura({ janela: j, prazo: 5, desistir, abrir: () => abriu++ });
+    chegar(j, { ports: [] }).port1.close();
+  });
+  assert.equal(abriu, 0);
+});
+for (const [nome, falha] of [['outra janela', { source: {} }], ['outro endereço', { origin: 'https://outro.test' }], ['duas portas', { ports: [{}, {}] }]])
+  test('sem registro, recusa ' + nome, async () => {
+    const j = janela();
+    let abriu = 0;
+    await new Promise((desistir) => {
+      esperarAbertura({ janela: j, prazo: 5, desistir, abrir: () => abriu++ });
+      chegar(j, { data: semRegistro(), ...falha }).port1.close();
+    });
+    assert.equal(abriu, 0);
+  });
+test('aberta sem porta, a página pai ainda troca de nível e pode passar a registrar', async () => {
+  const j = janela();
+  const abertas = [];
+  esperarAbertura({ janela: j, prazo: 1, desistir: () => assert.fail('desistiu'), abrir: (a, emitir) => abertas.push([a.nivel, typeof emitir]) });
+  chegar(j, { data: semRegistro({ nivel: 1 }), ports: [] }).port1.close();
+  chegar(j, { data: semRegistro({ nivel: 3 }), ports: [] }).port1.close();
+  const canal = chegar(j);
+  // Com um canal aberto, a janela não manda mais.
+  chegar(j, { data: semRegistro({ nivel: 2 }), ports: [] }).port1.close();
+  canal.port1.postMessage(semRegistro({ nivel: 2 }));
+  canal.port1.postMessage(semRegistro({ nivel: 2, partida: null }));
+  await new Promise((r) => setTimeout(r, 20));
+  canal.port1.close();
+  assert.deepEqual(abertas, [[1, 'object'], [3, 'object'], [1, 'function'], [2, 'object']]);
+});
+
 test('só há registro em moldura isolada', () => {
   const pai = {};
   assert.equal(isolado({ parent: pai, origin: 'null' }), true);

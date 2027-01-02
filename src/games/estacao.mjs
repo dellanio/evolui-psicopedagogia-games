@@ -56,7 +56,7 @@ function shapeIcon(shape, color, socket = false) {
 
 export function mount(root, ctx) {
   let state = createStation(ctx.level);
-  // A recorded game must offer the same pieces here and in the 3D scene.
+  // A game opened by a parent page must offer the same pieces here and in the 3D scene.
   if (ctx.registro) state = withPrefix(state);
   const partida = ctx.registro?.(state);
   let selected = null;
