@@ -58,10 +58,10 @@ export function fleece(mesh, openness) {
         float fuzz = pow(1. - saturate(dot(normal,normalize(vViewPosition))), 3.);
         outgoingLight += vec3(1.,.89,.69) * fuzz * (.075 + .09 * thread);
         // A narrow contact shadow under each bead, fading with the blink.
-        float socket = length(vSocket.xy / vec2(.0735, .076));
-        float contact = (1. - smoothstep(.86, 1.27, socket))
+        float socket = length(vSocket.xy / vec2(.0735, .079));
+        float contact = (1. - smoothstep(.89, 1.28, socket))
                       * (1. - smoothstep(.04, .10, abs(vSocket.z)));
-        outgoingLight *= 1. - .35 * contact * openness;
+        outgoingLight *= 1. - .48 * contact * openness;
         #include <opaque_fragment>
       `,
         );

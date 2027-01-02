@@ -83,7 +83,7 @@ export async function dinosaur(stage) {
     if (child.material.map) fleece(child, openness);
     if (child.morphTargetDictionary?.EyesOpen === 0) {
       eyes = child;
-      if (child.material.clearcoat) polish(child);
+      polish(child);
     }
     child.frustumCulled = false;
     child.castShadow = child.receiveShadow = true;
