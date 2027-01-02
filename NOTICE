@@ -1,0 +1,9 @@
+Evoluí Games — Procedência das músicas instrumentais
+
+src/music/sala.mp3 — Sala 3D, 120 segundos
+src/music/painel.mp3 — Painel, 120 segundos
+
+As duas faixas foram geradas para o Evoluí Games em 1º de janeiro de 2027
+com o Sound da OpenAI, a partir de descrições textuais, sem áudio de
+referência. Os arquivos WAV foram convertidos para MP3 a 192 kbps com
+FFmpeg e o codificador libmp3lame.
