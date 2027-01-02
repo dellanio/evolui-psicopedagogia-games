@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { socketCoordinates } from './eyes.mjs';
 
 let seed = 716;
 function random() {
@@ -31,13 +32,17 @@ function fibers() {
 
 // Keep the supplied albedo, seams and blush. The small extra nap follows the
 // unwrapped UVs during skeletal animation and the face's shape key changes.
-export function fleece(material) {
+export function fleece(mesh, openness) {
+  const material = mesh.material;
+  const restTransform = mesh.matrixWorld.clone();
   const nap = fibers();
-  material.customProgramCacheKey = () => 'pelucia-fibers-v1';
+  material.customProgramCacheKey = () => 'pelucia-fibers-v2';
   material.onBeforeCompile = (shader) => {
+    socketCoordinates(shader, restTransform);
+    shader.uniforms.openness = openness;
     shader.uniforms.nap = { value: nap };
     shader.fragmentShader =
-      'uniform sampler2D nap;\n' +
+      'uniform float openness; uniform sampler2D nap;\n' +
       shader.fragmentShader
         .replace(
           '#include <map_fragment>',
@@ -52,6 +57,11 @@ export function fleece(material) {
           `
         float fuzz = pow(1. - saturate(dot(normal,normalize(vViewPosition))), 3.);
         outgoingLight += vec3(1.,.89,.69) * fuzz * (.075 + .09 * thread);
+        // A narrow contact shadow under each bead, fading with the blink.
+        float socket = length(vSocket.xy / vec2(.0735, .076));
+        float contact = (1. - smoothstep(.86, 1.27, socket))
+                      * (1. - smoothstep(.04, .10, abs(vSocket.z)));
+        outgoingLight *= 1. - .35 * contact * openness;
         #include <opaque_fragment>
       `,
         );
