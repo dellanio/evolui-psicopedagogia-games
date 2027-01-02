@@ -118,6 +118,44 @@
   padding: 0.48em 0.78em;
   white-space: nowrap;
 }
+.imitar .stop-dialog {
+  margin: auto;
+  box-sizing: border-box;
+  width: min(390px, 92vw);
+  padding: 28px 16px;
+  border: 3px solid white;
+  border-radius: 28px;
+  background: #fffaf0;
+  color: #142f4b;
+  box-shadow: 0 12px 40px #142f4b40;
+  font: 600 18px/1.25 Fredoka, sans-serif;
+  text-align: center;
+}
+.imitar .stop-dialog::backdrop {
+  background: #142f4b80;
+}
+.imitar .stop-dialog h2 {
+  margin: 0 0 22px;
+  font: inherit;
+  font-size: clamp(21px, 6vw, 26px);
+}
+.imitar .stop-dialog div {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.imitar .stop-dialog button {
+  background: var(--teal);
+  color: white;
+  font: inherit;
+  min-width: 105px;
+}
+.imitar .stop-dialog .confirm-stop {
+  background: #ffe5d9;
+  border: 2px solid #a6412e;
+  color: #872f20;
+}
 .imitar .listen {
   position: absolute;
   bottom: 4.4%;

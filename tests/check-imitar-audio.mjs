@@ -103,12 +103,14 @@ try {
   await wait(() => probe.voice.currentSrc.endsWith('/1.wav') && !probe.voice.paused);
   await next.tap();
   await wait(() => probe.voice.currentSrc.endsWith('/2.wav') && !probe.voice.paused);
-  page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button', { name: 'Parar' }).tap();
+  await wait(() => probe.voice.paused);
+  await page.locator('.confirm-stop').tap();
+  await wait(() => probe.ended.includes('ate-a-proxima.wav'));
   await wait(() => probe.voice.paused && probe.gain.value > 0.069);
   assert.match(await page.locator('h1').textContent(), /incompleta/);
   assert.equal(await page.evaluate(() => probe.plays.filter(n => n === '6.wav').length), 1);
-  console.log('Parar sem despedida. Sequência', await page.evaluate(() => probe.plays));
+  console.log('Parar com despedida curta. Sequência', await page.evaluate(() => probe.plays));
   await listen.tap();
   await wait(() => !probe.voice.paused && probe.peak(probe.meter) > 0.001);
   await page.evaluate(() => window.addEventListener('pagehide', () => {

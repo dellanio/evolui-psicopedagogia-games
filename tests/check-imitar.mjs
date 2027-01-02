@@ -40,7 +40,7 @@ try {
         rect('.progress').left - rect('h1').right,
         rect('.stage').top - rect('h1').bottom,
         rect('footer').top - rect('.listen').bottom,
-        ...Array.from(document.querySelectorAll('.imitar button'), (b) => b.offsetHeight),
+        ...Array.from(document.querySelectorAll('.imitar button:not(dialog button)'), (b) => b.offsetHeight),
       ];
     });
     console.log(width, height, dimensions);
@@ -57,8 +57,15 @@ try {
   await listen.tap();
   await page.waitForSelector('.speaking');
   await page.waitForSelector('.speaking', { state: 'detached', timeout: 10000 });
-  page.once('dialog', (d) => d.dismiss());
   await stop.tap();
+  const dialog = page.getByRole('dialog');
+  const bounds = await dialog.boundingBox();
+  const viewport = page.viewportSize();
+  assert.ok(Math.abs(bounds.x + bounds.width / 2 - viewport.width / 2) < 2);
+  assert.ok(Math.abs(bounds.y + bounds.height / 2 - viewport.height / 2) < 2);
+  const heights = await dialog.locator('button').evaluateAll(buttons => buttons.map(b => b.offsetHeight));
+  assert.ok(heights.length === 2 && heights.every(height => height >= 48));
+  await page.getByRole('button', { name: 'Continuar' }).tap();
   for (const [i, command] of commands.entries()) {
     assert.equal(await page.locator('h1 span').textContent(), command + '!');
     assert.equal(await page.locator('.filled').count(), i + 1);
@@ -69,8 +76,8 @@ try {
   }
   assert.match(await page.locator('h1').textContent(), /Muito bem/);
   await listen.tap();
-  page.once('dialog', (d) => d.accept());
   await stop.tap();
+  await page.locator('.confirm-stop').tap();
   assert.match(await page.locator('h1').textContent(), /incompleta/);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await listen.tap();
