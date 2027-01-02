@@ -1,3 +1,4 @@
+import { imitarLink } from '../imitar/catalog.mjs';
 import { atlas } from './catalog.mjs';
 import { birdArt } from './contar/birds.mjs';
 import './directory.css';
@@ -43,7 +44,7 @@ export function directory(main, launch, all) {
     </div>
     <nav class="ad-nav" aria-label="Temas"><strong>Temas</strong>
       ${themes.map((t,i)=>`<button data-topic="${i}"><span aria-hidden="true">${icons[i]}</span>${t}</button>`).join('')}
-      <a class="imitar-link" href="?jogo=mestre-mandou">Mestre Mandou</a>
+      ${imitarLink()}
     </nav>
     <div class="ad-grid"></div>
     <div class="ad-size" role="group" aria-label="Jogos por página">

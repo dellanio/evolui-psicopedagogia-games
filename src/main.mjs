@@ -1,3 +1,4 @@
+import { imitarLink } from './imitar/catalog.mjs';
 import { modeFor } from './atlas/catalog.mjs';
 import { playAtlas } from './atlas/host.mjs';
 import './games/construcao.css';
@@ -148,7 +149,7 @@ async function showHome(token, load) {
   if (view === 'list') {
     app.innerHTML =
       header() +
-      `<main id="main"><section class="welcome"><div><span class="eyebrow">MODO ALTERNATIVO</span><h1>O que vamos brincar?</h1><p>Escolha a atividade, no seu ritmo.</p></div><button class="quiet-button" id="atlas-tab">Painel de brincadeiras</button><button id="room-tab" class="primary">← Voltar à sala 3D</button></section><section class="list-section"><a class="imitar-link" href="?jogo=mestre-mandou">Mestre Mandou</a><h2>Sala</h2>${catalog(shelves.room)}<h2>Jardim da Ciranda</h2>${catalog(shelves.garden)}</section><footer><span>✿ evolui.</span><p>Jogos de aprendizagem e diversão. Não substituem acompanhamento profissional.</p></footer></main>`;
+      `<main id="main"><section class="welcome"><div><span class="eyebrow">MODO ALTERNATIVO</span><h1>O que vamos brincar?</h1><p>Escolha a atividade, no seu ritmo.</p></div><button class="quiet-button" id="atlas-tab">Painel de brincadeiras</button><button id="room-tab" class="primary">← Voltar à sala 3D</button></section><section class="list-section">${imitarLink()}<h2>Sala</h2>${catalog(shelves.room)}<h2>Jardim da Ciranda</h2>${catalog(shelves.garden)}</section><footer><span>✿ evolui.</span><p>Jogos de aprendizagem e diversão. Não substituem acompanhamento profissional.</p></footer></main>`;
     wireHeader();
     byId('atlas-tab').onclick = () => switchView('atlas');
     byId('room-tab').addEventListener('click', () => switchView('room'));
